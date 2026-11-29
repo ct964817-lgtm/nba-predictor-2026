@@ -1,26 +1,77 @@
-jugador,pred_puntos,sigma,promedio_5
-Luka Doncic,34.0,8.29,32.2
-Shai Gilgeous-Alexander,31.6,6.59,36.2
-Victor Wembanyama,23.3,6.62,35.4
-Giannis Antetokounmpo,28.1,7.98,30.0
-Jayson Tatum,24.5,7.51,29.6
-Anthony Edwards,25.9,8.43,21.2
-Jalen Brunson,26.8,8.3,24.6
-Donovan Mitchell,28.6,8.08,29.2
-Jamal Murray,28.9,7.58,25.6
-Anthony Davis,28.7,8.13,24.0
-Ty Jerome,17.8,5.0,20.6
-Darius Acuff Jr.,19.9,2.28,22.6
-Scottie Barnes,28.4,5.63,25.4
-Cooper Flagg,26.7,5.3,24.8
-Franz Wagner,26.0,5.08,23.8
-Tyrese Maxey,19.4,7.99,16.6
-Deni Avdija,19.9,6.55,16.8
-Devin Booker,25.5,7.68,23.8
-Nikola Jokic,27.3,7.74,26.6
-Julius Randle,21.5,6.39,24.4
-Austin Reaves,22.0,6.22,26.8
-Tyler Herro,21.5,7.63,27.4
-Stephen Curry,18.1,8.36,32.0
-Jaylen Brown,19.8,7.78,22.6
-Kevin Durant,20.1,6.8,22.2
+jugador,equipo,pred_puntos,sigma,promedio_5
+Tyler Herro,Bucks,21.0,7.42,27.4
+Jalen Green,Suns,15.0,6.83,17.8
+Michael Porter Jr.,Nets,17.2,5.73,12.2
+RJ Barrett,Raptors,19.6,6.01,20.6
+Donovan Mitchell,Cavaliers,30.3,7.81,29.2
+Shai Gilgeous-Alexander,Thunder,30.8,6.37,36.2
+Norman Powell,Bulls,20.0,6.56,22.6
+Darius Garland,Clippers,20.3,5.93,19.4
+Nikola Jokic,Nuggets,23.2,7.62,26.6
+LaMelo Ball,Timberwolves,21.8,5.84,13.6
+Kyrie Irving,Mavericks,15.0,6.63,20.4
+Trae Young,Wizards,17.9,6.7,13.6
+Kawhi Leonard,Raptors,5.8,6.07,13.2
+D'Angelo Russell,Mavericks,0.9,6.14,0.0
+Victor Wembanyama,Spurs,23.4,6.55,35.4
+Zach LaVine,Kings,18.1,6.56,12.4
+Giannis Antetokounmpo,Heat,28.2,7.77,30.0
+Jamal Murray,Nuggets,30.4,7.27,25.6
+Tyrese Maxey,76ers,20.9,7.72,16.6
+Cooper Flagg,Mavericks,25.6,4.93,24.8
+Anthony Edwards,Timberwolves,24.0,8.24,21.2
+Reed Sheppard,Rockets,7.3,4.01,7.4
+Jaylon Tyson,Cavaliers,10.0,3.43,8.0
+Zion Williamson,Pelicans,23.4,6.1,17.4
+Dejounte Murray,Pelicans,11.6,5.66,11.0
+Jordan Poole,Pelicans,17.4,6.57,18.4
+Kristaps Porzingis,Warriors,2.1,6.21,0.0
+Fred VanVleet,Rockets,16.6,6.34,13.4
+Jaylen Brown,76ers,21.4,7.63,22.6
+Paul George,Celtics,20.5,6.5,17.2
+Karl-Anthony Towns,Knicks,19.4,6.44,21.6
+Jalen Brunson,Knicks,25.7,8.31,24.6
+Damian Lillard,Trail Blazers,17.7,6.1,24.0
+Joel Embiid,76ers,22.9,7.95,25.0
+Stephen Curry,Warriors,18.6,8.42,32.0
+Darius Acuff Jr.,Kings,22.9,1.35,22.6
+Alperen Sengun,Rockets,18.2,6.09,20.2
+Jayson Tatum,Celtics,25.6,7.19,29.6
+Saddiq Bey,Pelicans,13.8,4.77,15.4
+Myles Turner,Bucks,7.8,5.53,9.2
+Klay Thompson,Heat,11.9,6.0,14.4
+Lauri Markkanen,Jazz,20.4,6.12,17.2
+Cade Cunningham,Pistons,13.9,7.83,17.6
+Deni Avdija,Trail Blazers,21.2,6.51,16.8
+Bradley Beal,Clippers,1.5,5.5,0.0
+James Harden,Cavaliers,19.7,6.4,23.0
+Desmond Bane,Magic,19.6,5.8,19.6
+DeMar DeRozan,Nuggets,10.7,6.45,9.6
+Devin Booker,Suns,26.9,7.7,23.8
+Paolo Banchero,Magic,6.8,6.27,21.4
+Donovan Clingan,Trail Blazers,9.8,4.09,12.2
+Ja Morant,Trail Blazers,4.8,6.47,7.4
+Bam Adebayo,Heat,21.9,6.25,18.2
+Anthony Davis,Wizards,30.2,7.68,24.0
+Kevin Durant,Rockets,22.0,6.61,22.2
+Jaren Jackson Jr.,Jazz,15.4,6.02,17.8
+LeBron James,76ers,21.0,6.09,21.2
+Dylan Harper,Spurs,15.7,3.21,19.0
+Kel'el Ware,Bucks,14.9,4.43,9.2
+Chet Holmgren,Thunder,10.4,5.05,5.2
+Collin Sexton,Lakers,13.9,5.11,12.0
+Mikal Bridges,Knicks,15.1,5.92,12.8
+CJ McCollum,Hawks,19.0,6.31,13.8
+Bojan Bogdanovic,Knicks,9.0,4.53,9.2
+Brandon Ingram,Clippers,13.0,6.12,6.8
+Pascal Siakam,Pacers,17.3,6.46,20.2
+Franz Wagner,Magic,25.0,4.97,23.8
+Anfernee Simons,76ers,13.0,6.63,12.8
+Nickeil Alexander-Walker,Hawks,20.7,4.67,19.8
+Jalen Williams,Thunder,14.7,5.85,13.4
+Stephon Castle,Spurs,19.1,4.49,19.6
+Julius Randle,Nets,22.3,6.28,24.4
+Miles Bridges,Suns,12.4,5.29,12.6
+De'Aaron Fox,Spurs,12.1,6.33,9.0
+Tyrese Haliburton,Pacers,17.3,6.0,21.2
+Luka Doncic,Lakers,34.4,8.37,32.2
