@@ -45,7 +45,10 @@ def load_props_predictions():
 @st.cache_resource
 def load_models():
     with open('nba_models_v2.pkl', 'rb') as f:
-        return pickle.load(f)
+        models = pickle.load(f)
+    with open('modelo_primera_mitad.pkl', 'rb') as f:
+        model_fh = pickle.load(f)
+    return models, model_fh
 
 try:
     df = load_data()
@@ -53,8 +56,9 @@ try:
     net_df = load_net_rating()
     def_df = load_def_ratings()
     props_df = load_props_predictions()
-    models = load_models()
+    models, model_fh = load_models()
     sigma_base = models['sigma']
+    sigma_fh = model_fh['sigma']
 except Exception as e:
     st.error(f"Error cargando archivos: {e}")
     st.stop()
@@ -74,25 +78,18 @@ def get_ultimos_totales(team_name, n=5):
     mask = (df['home_team'] == team_name) | (df['away_team'] == team_name)
     return df[mask].sort_values('date').tail(n).copy()[['date', 'pred_total_pts']].set_index('date')
 
-# --- BARRA LATERAL COMÚN ---
 st.sidebar.header("Filtros Globales")
 bankroll = st.sidebar.number_input("Tu Bankroll ($)", value=1000, step=100)
 st.sidebar.markdown("---")
 st.sidebar.markdown("### 📊 Métricas del Modelo")
-st.sidebar.markdown(f"**Precisión:** 81.0% (vs Línea Media)")
-st.sidebar.markdown(f"**MAE:** 11.38 pts")
-st.sidebar.markdown(f"**Sigma:** {sigma_base:.2f}")
+st.sidebar.markdown(f"**Sigma Partido:** {sigma_base:.2f}")
+st.sidebar.markdown(f"**Sigma 1ra Mitad:** {sigma_fh:.2f}")
 
-# --- CREAR PESTAÑAS ---
 tab1, tab2 = st.tabs(["🏀 Partidos", "🏃 Player Props"])
 
-# ==========================================
-# PESTAÑA 1: PARTIDOS (CON SELECTORES)
-# ==========================================
 with tab1:
     st.subheader("Predicciones de Partidos")
     
-    # Selector de fecha
     fechas_disponibles = sorted([str(f) for f in df['date'].dt.date.unique()])
     fecha_seleccionada = st.selectbox("Selecciona una fecha", fechas_disponibles)
     
@@ -101,20 +98,15 @@ with tab1:
     if len(partidos_dia) == 0:
         st.warning("No hay partidos para esta fecha.")
     else:
-        # Crear una lista legible de partidos (ej. "Lakers @ Warriors")
         opciones_partidos = [f"{row['away_team']} @ {row['home_team']}" for _, row in partidos_dia.iterrows()]
-        
-        # Selector de partido
         partido_sel_str = st.selectbox("Selecciona un Partido", opciones_partidos)
         
-        # Obtener los datos de ese partido
         idx = opciones_partidos.index(partido_sel_str)
         row = partidos_dia.iloc[idx]
         
-        # Inputs de líneas de apuestas
         col_l1, col_l2 = st.columns(2)
         with col_l1:
-            linea_apuestas = st.number_input("Línea Total Puntos", value=220.5, step=0.5)
+            linea_apuestas = st.number_input("Línea Total Puntos (Partido)", value=220.5, step=0.5)
         with col_l2:
             linea_spread = st.number_input("Línea Spread (Local)", value=-4.5, step=0.5)
         
@@ -156,11 +148,9 @@ with tab1:
         prob_local_cubre = 1 - norm.cdf(linea_spread, loc=margen, scale=sigma_base * 0.8)
         prob_visita_cubre = 1 - prob_local_cubre
         
-        cuota_decimal = 1.90
-        b = cuota_decimal - 1
-        kelly_over = max(0, (b * prob_over - (1 - prob_over)) / b)
-        kelly_under = max(0, (b * prob_under - (1 - prob_under)) / b)
-        apuesta_sugerida = bankroll * (max(kelly_over, kelly_under) / 2)
+        # --- PRIMERA MITAD ---
+        pred_fh = pred_total * model_fh['ratio'] # Usamos la proporción del 50.26%
+        prob_over_fh = 1 - norm.cdf(linea_apuestas/2, loc=pred_fh, scale=sigma_fh) # Línea 1H es aprox la mitad
         
         prob_max = max(p_home_ajustada, p_away_ajustada)
         dif_puntos = abs(pts_local - pts_visita)
@@ -179,11 +169,6 @@ with tab1:
                 st.markdown("<div style='margin-left: 20px; color:gray;'>@</div>", unsafe_allow_html=True)
                 st.markdown(f"<div style='display:flex; align-items:center;'>{get_logo_html(row['home_team'])} <b>{row['home_team']}</b></div>", unsafe_allow_html=True)
                 st.caption(f"Game ID: {row['gameId']}")
-                st.markdown("---")
-                st.markdown("**Historial Directo (Últimos 10)**")
-                if row['h2h_played'] > 0:
-                    st.write(f"⚔️ {row['home_team']}: **{row['h2h_home_wins']}** victorias")
-                    st.write(f"⚔️ {row['away_team']}: **{row['h2h_away_wins']}** victorias")
                 st.markdown("---")
                 st.markdown("**Lesiones**")
                 if len(inj_local) > 0:
@@ -212,12 +197,13 @@ with tab1:
                 st.write(f"📊 Pred: **{pred_total:.1f} pts**")
                 st.write(f"⬆️ Over: **{prob_over:.1%}**")
                 st.write(f"⬇️ Under: **{prob_under:.1%}**")
-                if prob_over > 0.60: 
-                    st.success("🔥 VALUE: OVER")
-                    if kelly_over > 0: st.info(f"💰 Apuesta: **${apuesta_sugerida:.2f}**")
-                elif prob_under > 0.60: 
-                    st.success("🔥 VALUE: UNDER")
-                    if kelly_under > 0: st.info(f"💰 Apuesta: **${apuesta_sugerida:.2f}**")
+                
+                st.markdown("---")
+                st.markdown(f"**⏱️ Primera Mitad**")
+                st.write(f"📊 Pred 1H: **{pred_fh:.1f} pts**")
+                st.write(f"⬆️ Over {linea_apuestas/2:.1f}: **{prob_over_fh:.1%}**")
+                st.write(f"⬇️ Under {linea_apuestas/2:.1f}: **{1-prob_over_fh:.1%}**")
+                
                 st.markdown("---")
                 st.markdown("**Puntos por Equipo**")
                 st.write(f"🏠 {eq_local}: **{pts_local:.1f}**")
@@ -232,25 +218,19 @@ with tab1:
                 if len(tendencia_visita) > 0: chart_data[eq_visita] = tendencia_visita['pred_total_pts'].values
                 st.line_chart(chart_data)
 
-# ==========================================
-# PESTAÑA 2: PLAYER PROPS
-# ==========================================
 with tab2:
     st.subheader("Predicciones de Jugadores (Player Props)")
-    
     if len(props_df) == 0:
         st.warning("No hay datos de props disponibles.")
     else:
         equipos_con_props = sorted([str(x) for x in props_df['equipo'].dropna().unique()])
         equipo_sel = st.selectbox("1. Selecciona el Equipo", equipos_con_props)
-        
         jugadores_equipo = props_df[props_df['equipo'] == equipo_sel]['jugador'].tolist()
         
         if not jugadores_equipo:
             st.info(f"No hay jugadores entrenados para {equipo_sel}.")
         else:
             jugador_sel = st.selectbox("2. Selecciona el Jugador", jugadores_equipo)
-            
             datos_jug = props_df[props_df['jugador'] == jugador_sel].iloc[0]
             pred = datos_jug['pred_puntos']
             sigma_jug = datos_jug['sigma']
