@@ -93,6 +93,7 @@ st.sidebar.markdown("---")
 st.sidebar.markdown("### 📊 Métricas del Modelo")
 st.sidebar.markdown(f"**Sigma Partido:** {sigma_base:.2f}")
 st.sidebar.markdown(f"**Sigma 1ra Mitad:** {sigma_fh:.2f}")
+st.sidebar.markdown(f"**Modo:** Calibración Agresiva")
 
 tab1, tab2 = st.tabs(["🏀 Partidos", "🏃 Player Props"])
 
@@ -116,9 +117,10 @@ with tab1:
         
         col_l1, col_l2 = st.columns(2)
         with col_l1:
-            linea_apuestas = st.number_input("Línea Total Puntos (Partido)", value=220.5, step=0.5)
+            # Rango ampliado para permitir líneas extremas
+            linea_apuestas = st.number_input("Línea Total Puntos (Partido)", min_value=100.0, max_value=300.0, value=220.5, step=0.5)
         with col_l2:
-            linea_spread = st.number_input("Línea Spread (Local)", value=-4.5, step=0.5)
+            linea_spread = st.number_input("Línea Spread (Local)", min_value=-30.0, max_value=30.0, value=-4.5, step=0.5)
         
         eq_local = row['home_team']
         eq_visita = row['away_team']
@@ -126,19 +128,15 @@ with tab1:
         inj_local = lesiones[lesiones['team'].str.contains(eq_local.split()[-1], case=False, na=False)]
         inj_visita = lesiones[lesiones['team'].str.contains(eq_visita.split()[-1], case=False, na=False)]
         
-        # DETECCIÓN DE FATIGA B2B
         fatiga_local_bool = jugo_ayer(eq_local, fecha_obj, df)
         fatiga_visita_bool = jugo_ayer(eq_visita, fecha_obj, df)
         
         fatiga_local = "🔋 **Fatiga: Jugó Ayer (B2B)**" if fatiga_local_bool else ""
         fatiga_visita = "🔋 **Fatiga: Jugó Ayer (B2B)**" if fatiga_visita_bool else ""
         
-        # AJUSTE MATEMÁTICO POR FATIGA
         penalizacion_fatiga = 0.0
-        if fatiga_local_bool:
-            penalizacion_fatiga += 3.0  # Local cansado resta 3 puntos
-        if fatiga_visita_bool:
-            penalizacion_fatiga += 2.5  # Visitante cansado resta 2.5 puntos
+        if fatiga_local_bool: penalizacion_fatiga += 3.0
+        if fatiga_visita_bool: penalizacion_fatiga += 2.5
             
         net_perdido_local = sum([net_dict.get(inj['player_name'], 0.0) * (0.5 if inj['current_status'] == 'Day-To-Day' else 1.0) for _, inj in inj_local.iterrows() if inj['current_status'] in ['Out', 'Day-To-Day']])
         net_perdido_visita = sum([net_dict.get(inj['player_name'], 0.0) * (0.5 if inj['current_status'] == 'Day-To-Day' else 1.0) for _, inj in inj_visita.iterrows() if inj['current_status'] in ['Out', 'Day-To-Day']])
@@ -161,17 +159,18 @@ with tab1:
         else:
             defensa_estado, color_def, ajuste_defensa = "⚖️ Defensas Promedio", "gray", 0.0
         
-        # PREDICCIÓN FINAL CON TODOS LOS AJUSTES
         pred_total = row['pred_total_pts'] + ajuste_defensa - (penalty_local + penalty_visita) - penalizacion_fatiga
         
-        prob_over = 1 - norm.cdf(linea_apuestas, loc=pred_total, scale=sigma_base)
+        sigma_agresivo = sigma_base * 0.85 
+        
+        prob_over = 1 - norm.cdf(linea_apuestas, loc=pred_total, scale=sigma_agresivo)
         prob_under = 1 - prob_over
         
         margen = (p_home_ajustada - 0.5) * 20
         pts_local = (pred_total / 2) + (margen / 2)
         pts_visita = (pred_total / 2) - (margen / 2)
         
-        prob_local_cubre = 1 - norm.cdf(linea_spread, loc=margen, scale=sigma_base * 0.8)
+        prob_local_cubre = 1 - norm.cdf(linea_spread, loc=margen, scale=sigma_agresivo * 0.8)
         prob_visita_cubre = 1 - prob_local_cubre
         
         pred_fh = pred_total * model_fh['ratio']
@@ -226,7 +225,6 @@ with tab1:
                 st.markdown(f"**Totales (Línea: {linea_apuestas})**")
                 st.markdown(f"<div style='background-color:{color_def}; padding:5px; border-radius:5px; color:white; text-align:center; font-weight:bold; margin-bottom:10px;'>{defensa_estado}</div>", unsafe_allow_html=True)
                 
-                # Mostrar el ajuste de fatiga si existe
                 if penalizacion_fatiga > 0:
                     st.write(f"📊 Pred: **{pred_total:.1f} pts** *(Ajuste Fatiga: -{penalizacion_fatiga:.1f})*")
                 else:
@@ -234,6 +232,22 @@ with tab1:
                     
                 st.write(f"⬆️ Over: **{prob_over:.1%}**")
                 st.write(f"⬇️ Under: **{prob_under:.1%}**")
+                
+                # LÓGICA DE VALUE BET CORREGIDA
+                if prob_over > 0.60: 
+                    st.success("🔥 VALUE: OVER")
+                    cuota_decimal = 1.90
+                    b = cuota_decimal - 1
+                    kelly_over = max(0, (b * prob_over - (1 - prob_over)) / b)
+                    st.info(f"💰 Apuesta: **${bankroll * (kelly_over / 2):.2f}**")
+                elif prob_under > 0.60: 
+                    st.success("🔥 VALUE: UNDER")
+                    cuota_decimal = 1.90
+                    b = cuota_decimal - 1
+                    kelly_under = max(0, (b * prob_under - (1 - prob_under)) / b)
+                    st.info(f"💰 Apuesta: **${bankroll * (kelly_under / 2):.2f}**")
+                else:
+                    st.info("Sin Value Bet (prob < 60%)")
                 
                 st.markdown("---")
                 st.markdown(f"**⏱️ Primera Mitad**")
@@ -279,7 +293,7 @@ with tab2:
             col3.metric("Sigma (Volatilidad)", f"{sigma_jug:.2f}")
             
             st.markdown("---")
-            linea_prop = st.number_input(f"Línea de apuestas para {jugador_sel}", value=round(pred, 1), step=0.5)
+            linea_prop = st.number_input(f"Línea de apuestas para {jugador_sel}", min_value=0.0, max_value=100.0, value=round(pred, 1), step=0.5)
             
             prob_over_prop = 1 - norm.cdf(linea_prop, loc=pred, scale=sigma_jug)
             prob_under_prop = 1 - prob_over_prop
