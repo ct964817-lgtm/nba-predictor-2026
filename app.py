@@ -79,10 +79,8 @@ def get_ultimos_totales(team_name, n=5):
     mask = (df['home_team'] == team_name) | (df['away_team'] == team_name)
     return df[mask].sort_values('date').tail(n).copy()[['date', 'pred_total_pts']].set_index('date')
 
-# FUNCIÓN PARA DETECTAR SI JUGÓ AYER
 def jugo_ayer(equipo, fecha_actual, df_completo):
     fecha_ayer = fecha_actual - timedelta(days=1)
-    # Buscar si el equipo aparece como local o visitante en la fecha de ayer
     partidos_ayer = df_completo[
         (df_completo['date'].dt.date == fecha_ayer) & 
         ((df_completo['home_team'] == equipo) | (df_completo['away_team'] == equipo))
@@ -104,7 +102,6 @@ with tab1:
     fechas_disponibles = sorted([str(f) for f in df['date'].dt.date.unique()])
     fecha_seleccionada = st.selectbox("Selecciona una fecha", fechas_disponibles)
     
-    # Convertir la fecha seleccionada a objeto date para comparaciones
     fecha_obj = pd.to_datetime(fecha_seleccionada).date()
     partidos_dia = df[df['date'].dt.date == fecha_obj].copy()
 
@@ -129,13 +126,20 @@ with tab1:
         inj_local = lesiones[lesiones['team'].str.contains(eq_local.split()[-1], case=False, na=False)]
         inj_visita = lesiones[lesiones['team'].str.contains(eq_visita.split()[-1], case=False, na=False)]
         
-        # DETECTAR FATIGA B2B USANDO EL CALENDARIO COMPLETO
+        # DETECCIÓN DE FATIGA B2B
         fatiga_local_bool = jugo_ayer(eq_local, fecha_obj, df)
         fatiga_visita_bool = jugo_ayer(eq_visita, fecha_obj, df)
         
         fatiga_local = "🔋 **Fatiga: Jugó Ayer (B2B)**" if fatiga_local_bool else ""
         fatiga_visita = "🔋 **Fatiga: Jugó Ayer (B2B)**" if fatiga_visita_bool else ""
         
+        # AJUSTE MATEMÁTICO POR FATIGA
+        penalizacion_fatiga = 0.0
+        if fatiga_local_bool:
+            penalizacion_fatiga += 3.0  # Local cansado resta 3 puntos
+        if fatiga_visita_bool:
+            penalizacion_fatiga += 2.5  # Visitante cansado resta 2.5 puntos
+            
         net_perdido_local = sum([net_dict.get(inj['player_name'], 0.0) * (0.5 if inj['current_status'] == 'Day-To-Day' else 1.0) for _, inj in inj_local.iterrows() if inj['current_status'] in ['Out', 'Day-To-Day']])
         net_perdido_visita = sum([net_dict.get(inj['player_name'], 0.0) * (0.5 if inj['current_status'] == 'Day-To-Day' else 1.0) for _, inj in inj_visita.iterrows() if inj['current_status'] in ['Out', 'Day-To-Day']])
         
@@ -157,7 +161,9 @@ with tab1:
         else:
             defensa_estado, color_def, ajuste_defensa = "⚖️ Defensas Promedio", "gray", 0.0
         
-        pred_total = row['pred_total_pts'] + ajuste_defensa - (penalty_local + penalty_visita)
+        # PREDICCIÓN FINAL CON TODOS LOS AJUSTES
+        pred_total = row['pred_total_pts'] + ajuste_defensa - (penalty_local + penalty_visita) - penalizacion_fatiga
+        
         prob_over = 1 - norm.cdf(linea_apuestas, loc=pred_total, scale=sigma_base)
         prob_under = 1 - prob_over
         
@@ -219,7 +225,13 @@ with tab1:
             with col3:
                 st.markdown(f"**Totales (Línea: {linea_apuestas})**")
                 st.markdown(f"<div style='background-color:{color_def}; padding:5px; border-radius:5px; color:white; text-align:center; font-weight:bold; margin-bottom:10px;'>{defensa_estado}</div>", unsafe_allow_html=True)
-                st.write(f"📊 Pred: **{pred_total:.1f} pts**")
+                
+                # Mostrar el ajuste de fatiga si existe
+                if penalizacion_fatiga > 0:
+                    st.write(f"📊 Pred: **{pred_total:.1f} pts** *(Ajuste Fatiga: -{penalizacion_fatiga:.1f})*")
+                else:
+                    st.write(f"📊 Pred: **{pred_total:.1f} pts**")
+                    
                 st.write(f"⬆️ Over: **{prob_over:.1%}**")
                 st.write(f"⬇️ Under: **{prob_under:.1%}**")
                 
