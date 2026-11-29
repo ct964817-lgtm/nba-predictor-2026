@@ -5,6 +5,7 @@ import numpy as np
 from scipy.stats import norm
 import pickle
 import os
+from datetime import timedelta
 
 st.set_page_config(page_title="NBA Predictor 2026-27", page_icon="🏀", layout="wide")
 st.title("🏀 NBA Predictor 2026-27")
@@ -78,6 +79,16 @@ def get_ultimos_totales(team_name, n=5):
     mask = (df['home_team'] == team_name) | (df['away_team'] == team_name)
     return df[mask].sort_values('date').tail(n).copy()[['date', 'pred_total_pts']].set_index('date')
 
+# FUNCIÓN PARA DETECTAR SI JUGÓ AYER
+def jugo_ayer(equipo, fecha_actual, df_completo):
+    fecha_ayer = fecha_actual - timedelta(days=1)
+    # Buscar si el equipo aparece como local o visitante en la fecha de ayer
+    partidos_ayer = df_completo[
+        (df_completo['date'].dt.date == fecha_ayer) & 
+        ((df_completo['home_team'] == equipo) | (df_completo['away_team'] == equipo))
+    ]
+    return len(partidos_ayer) > 0
+
 st.sidebar.header("Filtros Globales")
 bankroll = st.sidebar.number_input("Tu Bankroll ($)", value=1000, step=100)
 st.sidebar.markdown("---")
@@ -93,7 +104,9 @@ with tab1:
     fechas_disponibles = sorted([str(f) for f in df['date'].dt.date.unique()])
     fecha_seleccionada = st.selectbox("Selecciona una fecha", fechas_disponibles)
     
-    partidos_dia = df[df['date'].dt.date.astype(str) == fecha_seleccionada].copy()
+    # Convertir la fecha seleccionada a objeto date para comparaciones
+    fecha_obj = pd.to_datetime(fecha_seleccionada).date()
+    partidos_dia = df[df['date'].dt.date == fecha_obj].copy()
 
     if len(partidos_dia) == 0:
         st.warning("No hay partidos para esta fecha.")
@@ -116,12 +129,12 @@ with tab1:
         inj_local = lesiones[lesiones['team'].str.contains(eq_local.split()[-1], case=False, na=False)]
         inj_visita = lesiones[lesiones['team'].str.contains(eq_visita.split()[-1], case=False, na=False)]
         
-        # CALCULAR FATIGA (B2B)
-        rest_local = row.get('home_rest5', 2)
-        rest_visita = row.get('away_rest5', 2)
+        # DETECTAR FATIGA B2B USANDO EL CALENDARIO COMPLETO
+        fatiga_local_bool = jugo_ayer(eq_local, fecha_obj, df)
+        fatiga_visita_bool = jugo_ayer(eq_visita, fecha_obj, df)
         
-        fatiga_local = "🔋 Fatiga: Jugó Ayer (B2B)" if rest_local <= 1 else ""
-        fatiga_visita = "🔋 Fatiga: Jugó Ayer (B2B)" if rest_visita <= 1 else ""
+        fatiga_local = "🔋 **Fatiga: Jugó Ayer (B2B)**" if fatiga_local_bool else ""
+        fatiga_visita = "🔋 **Fatiga: Jugó Ayer (B2B)**" if fatiga_visita_bool else ""
         
         net_perdido_local = sum([net_dict.get(inj['player_name'], 0.0) * (0.5 if inj['current_status'] == 'Day-To-Day' else 1.0) for _, inj in inj_local.iterrows() if inj['current_status'] in ['Out', 'Day-To-Day']])
         net_perdido_visita = sum([net_dict.get(inj['player_name'], 0.0) * (0.5 if inj['current_status'] == 'Day-To-Day' else 1.0) for _, inj in inj_visita.iterrows() if inj['current_status'] in ['Out', 'Day-To-Day']])
@@ -172,14 +185,13 @@ with tab1:
             with col1:
                 st.markdown(f"<div style='background-color:{color}; padding:5px; border-radius:5px; color:white; text-align:center; font-weight:bold; margin-bottom:10px;'>{estado}</div>", unsafe_allow_html=True)
                 
-                # MOSTRAR LOGOS Y FATIGA
                 st.markdown(f"<div style='display:flex; align-items:center;'>{get_logo_html(row['away_team'])} <b>{row['away_team']}</b></div>", unsafe_allow_html=True)
-                if fatiga_visita: st.caption(fatiga_visita)
+                if fatiga_visita: st.markdown(f"<span style='color:red; font-size:12px;'>{fatiga_visita}</span>", unsafe_allow_html=True)
                 
                 st.markdown("<div style='margin-left: 20px; color:gray;'>@</div>", unsafe_allow_html=True)
                 
                 st.markdown(f"<div style='display:flex; align-items:center;'>{get_logo_html(row['home_team'])} <b>{row['home_team']}</b></div>", unsafe_allow_html=True)
-                if fatiga_local: st.caption(fatiga_local)
+                if fatiga_local: st.markdown(f"<span style='color:red; font-size:12px;'>{fatiga_local}</span>", unsafe_allow_html=True)
                 
                 st.caption(f"Game ID: {row['gameId']}")
                 st.markdown("---")
