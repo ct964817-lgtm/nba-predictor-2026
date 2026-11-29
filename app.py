@@ -14,7 +14,6 @@ def load_data():
     df = pd.read_csv("predicciones_nba_2026_2027.csv", parse_dates=['date'])
     h2h = pd.read_csv("nba_h2h.csv")
     df = df.merge(h2h, on='gameId', how='left')
-    # Forzar que la columna date sea datetime de nuevo por si acaso
     df['date'] = pd.to_datetime(df['date'], errors='coerce')
     df = df.dropna(subset=['date'])
     return df
@@ -96,7 +95,6 @@ with tab1:
     linea_apuestas = st.number_input("Línea Total Puntos", value=220.5, step=0.5, key="linea_partidos")
     linea_spread = st.number_input("Línea Spread (Local)", value=-4.5, step=0.5, key="linea_spread")
     
-    # CORRECCIÓN: Convertir a string para evitar el error de ordenamiento
     fechas_disponibles = sorted([str(f) for f in df['date'].dt.date.unique()])
     fecha_seleccionada = st.selectbox("Selecciona una fecha", fechas_disponibles)
     
@@ -245,7 +243,7 @@ with tab1:
                 st.divider()
 
 # ==========================================
-# PESTAÑA 2: PLAYER PROPS
+# PESTAÑA 2: PLAYER PROPS (CORREGIDA)
 # ==========================================
 with tab2:
     st.subheader("Predicciones de Jugadores (Player Props)")
@@ -253,7 +251,10 @@ with tab2:
     if len(props_df) == 0:
         st.warning("No hay datos de props disponibles. Ejecuta el modelo en Colab.")
     else:
-        equipos_disponibles = sorted(list(set(df['home_team'].unique())))
+        # CORRECCIÓN AQUÍ: Filtrar nulos y convertir a string
+        equipos_limpios = [str(x) for x in df['home_team'].dropna().unique()]
+        equipos_disponibles = sorted(list(set(equipos_limpios)))
+        
         equipo_sel = st.selectbox("1. Selecciona el Equipo", equipos_disponibles)
         
         equipos_top = {
