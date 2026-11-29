@@ -14,6 +14,9 @@ def load_data():
     df = pd.read_csv("predicciones_nba_2026_2027.csv", parse_dates=['date'])
     h2h = pd.read_csv("nba_h2h.csv")
     df = df.merge(h2h, on='gameId', how='left')
+    # Forzar que la columna date sea datetime de nuevo por si acaso
+    df['date'] = pd.to_datetime(df['date'], errors='coerce')
+    df = df.dropna(subset=['date'])
     return df
 
 @st.cache_data
@@ -93,10 +96,11 @@ with tab1:
     linea_apuestas = st.number_input("Línea Total Puntos", value=220.5, step=0.5, key="linea_partidos")
     linea_spread = st.number_input("Línea Spread (Local)", value=-4.5, step=0.5, key="linea_spread")
     
-    fechas_disponibles = sorted(df['date'].dt.date.unique())
+    # CORRECCIÓN: Convertir a string para evitar el error de ordenamiento
+    fechas_disponibles = sorted([str(f) for f in df['date'].dt.date.unique()])
     fecha_seleccionada = st.selectbox("Selecciona una fecha", fechas_disponibles)
     
-    partidos_dia = df[df['date'].dt.date == fecha_seleccionada].copy()
+    partidos_dia = df[df['date'].dt.date.astype(str) == fecha_seleccionada].copy()
 
     if len(partidos_dia) == 0:
         st.warning("No hay partidos para esta fecha.")
@@ -241,7 +245,7 @@ with tab1:
                 st.divider()
 
 # ==========================================
-# PESTAÑA 2: PLAYER PROPS (CORREGIDA)
+# PESTAÑA 2: PLAYER PROPS
 # ==========================================
 with tab2:
     st.subheader("Predicciones de Jugadores (Player Props)")
@@ -252,7 +256,6 @@ with tab2:
         equipos_disponibles = sorted(list(set(df['home_team'].unique())))
         equipo_sel = st.selectbox("1. Selecciona el Equipo", equipos_disponibles)
         
-        # Diccionario con comillas dobles para evitar el error de De'Aaron
         equipos_top = {
             "Luka Doncic": "Dallas Mavericks", "Shai Gilgeous-Alexander": "Oklahoma City Thunder",
             "Victor Wembanyama": "San Antonio Spurs", "Giannis Antetokounmpo": "Milwaukee Bucks",
