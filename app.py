@@ -116,6 +116,13 @@ with tab1:
         inj_local = lesiones[lesiones['team'].str.contains(eq_local.split()[-1], case=False, na=False)]
         inj_visita = lesiones[lesiones['team'].str.contains(eq_visita.split()[-1], case=False, na=False)]
         
+        # CALCULAR FATIGA (B2B)
+        rest_local = row.get('home_rest5', 2)
+        rest_visita = row.get('away_rest5', 2)
+        
+        fatiga_local = "🔋 Fatiga: Jugó Ayer (B2B)" if rest_local <= 1 else ""
+        fatiga_visita = "🔋 Fatiga: Jugó Ayer (B2B)" if rest_visita <= 1 else ""
+        
         net_perdido_local = sum([net_dict.get(inj['player_name'], 0.0) * (0.5 if inj['current_status'] == 'Day-To-Day' else 1.0) for _, inj in inj_local.iterrows() if inj['current_status'] in ['Out', 'Day-To-Day']])
         net_perdido_visita = sum([net_dict.get(inj['player_name'], 0.0) * (0.5 if inj['current_status'] == 'Day-To-Day' else 1.0) for _, inj in inj_visita.iterrows() if inj['current_status'] in ['Out', 'Day-To-Day']])
         
@@ -148,9 +155,8 @@ with tab1:
         prob_local_cubre = 1 - norm.cdf(linea_spread, loc=margen, scale=sigma_base * 0.8)
         prob_visita_cubre = 1 - prob_local_cubre
         
-        # --- PRIMERA MITAD ---
-        pred_fh = pred_total * model_fh['ratio'] # Usamos la proporción del 50.26%
-        prob_over_fh = 1 - norm.cdf(linea_apuestas/2, loc=pred_fh, scale=sigma_fh) # Línea 1H es aprox la mitad
+        pred_fh = pred_total * model_fh['ratio']
+        prob_over_fh = 1 - norm.cdf(linea_apuestas/2, loc=pred_fh, scale=sigma_fh)
         
         prob_max = max(p_home_ajustada, p_away_ajustada)
         dif_puntos = abs(pts_local - pts_visita)
@@ -165,9 +171,16 @@ with tab1:
             col1, col2, col3 = st.columns([2, 2, 2])
             with col1:
                 st.markdown(f"<div style='background-color:{color}; padding:5px; border-radius:5px; color:white; text-align:center; font-weight:bold; margin-bottom:10px;'>{estado}</div>", unsafe_allow_html=True)
+                
+                # MOSTRAR LOGOS Y FATIGA
                 st.markdown(f"<div style='display:flex; align-items:center;'>{get_logo_html(row['away_team'])} <b>{row['away_team']}</b></div>", unsafe_allow_html=True)
+                if fatiga_visita: st.caption(fatiga_visita)
+                
                 st.markdown("<div style='margin-left: 20px; color:gray;'>@</div>", unsafe_allow_html=True)
+                
                 st.markdown(f"<div style='display:flex; align-items:center;'>{get_logo_html(row['home_team'])} <b>{row['home_team']}</b></div>", unsafe_allow_html=True)
+                if fatiga_local: st.caption(fatiga_local)
+                
                 st.caption(f"Game ID: {row['gameId']}")
                 st.markdown("---")
                 st.markdown("**Lesiones**")
