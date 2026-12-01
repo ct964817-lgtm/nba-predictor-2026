@@ -10,7 +10,6 @@ from datetime import timedelta
 st.set_page_config(page_title="NBA Predictor 2026-27", page_icon="🏀", layout="wide")
 st.title("🏀 NBA Predictor 2026-27")
 
-# ... (Funciones de carga iguales) ...
 @st.cache_data
 def load_data():
     df = pd.read_csv("predicciones_nba_2026_2027.csv", parse_dates=['date'])
@@ -97,11 +96,182 @@ st.sidebar.markdown(f"**Sigma 1ra Mitad:** {sigma_fh:.2f}")
 
 tab1, tab2 = st.tabs(["🏀 Partidos", "🏃 Player Props"])
 
+# ==========================================
+# PESTAÑA 1: PARTIDOS (INTACTA)
+# ==========================================
 with tab1:
-    # ... (Pestaña de partidos se mantiene igual) ...
     st.subheader("Predicciones de Partidos")
-    st.info("Ve a Player Props para probar el nuevo filtro de estrellas.")
+    
+    fechas_disponibles = sorted([str(f) for f in df['date'].dt.date.unique()])
+    fecha_seleccionada = st.selectbox("Selecciona una fecha", fechas_disponibles)
+    
+    fecha_obj = pd.to_datetime(fecha_seleccionada).date()
+    partidos_dia = df[df['date'].dt.date == fecha_obj].copy()
 
+    if len(partidos_dia) == 0:
+        st.warning("No hay partidos para esta fecha.")
+    else:
+        opciones_partidos = [f"{row['away_team']} @ {row['home_team']}" for _, row in partidos_dia.iterrows()]
+        partido_sel_str = st.selectbox("Selecciona un Partido", opciones_partidos)
+        
+        idx = opciones_partidos.index(partido_sel_str)
+        row = partidos_dia.iloc[idx]
+        
+        col_l1, col_l2 = st.columns(2)
+        with col_l1:
+            linea_apuestas = st.number_input("Línea Total Puntos (Partido)", min_value=100.0, max_value=300.0, value=220.5, step=0.5)
+        with col_l2:
+            linea_spread = st.number_input("Línea Spread (Local)", min_value=-30.0, max_value=30.0, value=-4.5, step=0.5)
+        
+        eq_local = row['home_team']
+        eq_visita = row['away_team']
+        
+        inj_local = lesiones[lesiones['team'].str.contains(eq_local.split()[-1], case=False, na=False)]
+        inj_visita = lesiones[lesiones['team'].str.contains(eq_visita.split()[-1], case=False, na=False)]
+        
+        fatiga_local_bool = jugo_ayer(eq_local, fecha_obj, df)
+        fatiga_visita_bool = jugo_ayer(eq_visita, fecha_obj, df)
+        
+        fatiga_local = "🔋 **Fatiga: Jugó Ayer (B2B)**" if fatiga_local_bool else ""
+        fatiga_visita = "🔋 **Fatiga: Jugó Ayer (B2B)**" if fatiga_visita_bool else ""
+        
+        penalizacion_fatiga = 0.0
+        if fatiga_local_bool: penalizacion_fatiga += 3.0
+        if fatiga_visita_bool: penalizacion_fatiga += 2.5
+            
+        net_perdido_local = sum([net_dict.get(inj['player_name'], 0.0) * (0.5 if inj['current_status'] == 'Day-To-Day' else 1.0) for _, inj in inj_local.iterrows() if inj['current_status'] in ['Out', 'Day-To-Day']])
+        net_perdido_visita = sum([net_dict.get(inj['player_name'], 0.0) * (0.5 if inj['current_status'] == 'Day-To-Day' else 1.0) for _, inj in inj_visita.iterrows() if inj['current_status'] in ['Out', 'Day-To-Day']])
+        
+        penalty_local = max(0, net_perdido_local * 0.4)
+        penalty_visita = max(0, net_perdido_visita * 0.4)
+        
+        ajuste_prob = (penalty_visita - penalty_local) * 0.01 
+        p_home_ajustada = max(0.05, min(0.95, row['p_home'] + ajuste_prob))
+        p_away_ajustada = 1 - p_home_ajustada
+        
+        def_local = def_dict.get(eq_local, 110.0)
+        def_visita = def_dict.get(eq_visita, 110.0)
+        def_total = def_local + def_visita
+        
+        if def_total > 225:
+            defensa_estado, color_def, ajuste_defensa = "🔥 Defensas Débiles", "red", 1.5 
+        elif def_total < 215:
+            defensa_estado, color_def, ajuste_defensa = "🛡️ Defensas Fuertes", "blue", -1.5 
+        else:
+            defensa_estado, color_def, ajuste_defensa = "⚖️ Defensas Promedio", "gray", 0.0
+        
+        pred_total = row['pred_total_pts'] + ajuste_defensa - (penalty_local + penalty_visita) - penalizacion_fatiga
+        
+        sigma_agresivo = sigma_base * 0.85 
+        
+        prob_over = 1 - norm.cdf(linea_apuestas, loc=pred_total, scale=sigma_agresivo)
+        prob_under = 1 - prob_over
+        
+        margen = (p_home_ajustada - 0.5) * 20
+        pts_local = (pred_total / 2) + (margen / 2)
+        pts_visita = (pred_total / 2) - (margen / 2)
+        
+        prob_local_cubre = 1 - norm.cdf(linea_spread, loc=margen, scale=sigma_agresivo * 0.8)
+        prob_visita_cubre = 1 - prob_local_cubre
+        
+        pred_fh = pred_total * model_fh['ratio']
+        prob_over_fh = 1 - norm.cdf(linea_apuestas/2, loc=pred_fh, scale=sigma_fh)
+        
+        prob_max = max(p_home_ajustada, p_away_ajustada)
+        dif_puntos = abs(pts_local - pts_visita)
+        
+        if prob_max >= 0.65 or dif_puntos >= 8.0: estado, color = "🟢 ALTA CONFIANZA", "green"
+        elif prob_max >= 0.55: estado, color = "🟡 CONFIANZA MEDIA", "orange"
+        else: estado, color = "🔴 PARTIDO PAREJO", "red"
+        
+        st.markdown("---")
+        
+        with st.container():
+            col1, col2, col3 = st.columns([2, 2, 2])
+            with col1:
+                st.markdown(f"<div style='background-color:{color}; padding:5px; border-radius:5px; color:white; text-align:center; font-weight:bold; margin-bottom:10px;'>{estado}</div>", unsafe_allow_html=True)
+                
+                st.markdown(f"<div style='display:flex; align-items:center;'>{get_logo_html(row['away_team'])} <b>{row['away_team']}</b></div>", unsafe_allow_html=True)
+                if fatiga_visita: st.markdown(f"<span style='color:red; font-size:12px;'>{fatiga_visita}</span>", unsafe_allow_html=True)
+                
+                st.markdown("<div style='margin-left: 20px; color:gray;'>@</div>", unsafe_allow_html=True)
+                
+                st.markdown(f"<div style='display:flex; align-items:center;'>{get_logo_html(row['home_team'])} <b>{row['home_team']}</b></div>", unsafe_allow_html=True)
+                if fatiga_local: st.markdown(f"<span style='color:red; font-size:12px;'>{fatiga_local}</span>", unsafe_allow_html=True)
+                
+                st.caption(f"Game ID: {row['gameId']}")
+                st.markdown("---")
+                st.markdown("**Lesiones**")
+                if len(inj_local) > 0:
+                    st.caption(f"🏠 {eq_local}:")
+                    for _, inj in inj_local.iterrows(): st.caption(f"- {inj['player_name']} ({inj['current_status']})")
+                if len(inj_visita) > 0:
+                    st.caption(f"✈️ {eq_visita}:")
+                    for _, inj in inj_visita.iterrows(): st.caption(f"- {inj['player_name']} ({inj['current_status']})")
+            with col2:
+                st.markdown("**Ganador (On/Off)**")
+                st.progress(float(p_home_ajustada))
+                st.write(f"🏠 {eq_local}: **{p_home_ajustada:.1%}**")
+                st.write(f"✈️ {eq_visita}: **{p_away_ajustada:.1%}**")
+                if abs(ajuste_prob) > 0.005: st.caption(f"*(Base: {row['p_home']:.1%})*")
+                st.markdown("---")
+                st.markdown(f"**Spread ({linea_spread})**")
+                if linea_spread > 0:
+                    st.write(f"🏠 {eq_local} (+{linea_spread}): **{prob_local_cubre:.1%}**")
+                    st.write(f"✈️ {eq_visita} (-{linea_spread}): **{prob_visita_cubre:.1%}**")
+                else:
+                    st.write(f"🏠 {eq_local} ({linea_spread}): **{prob_local_cubre:.1%}**")
+                    st.write(f"✈️ {eq_visita} (+{abs(linea_spread)}): **{prob_visita_cubre:.1%}**")
+            with col3:
+                st.markdown(f"**Totales (Línea: {linea_apuestas})**")
+                st.markdown(f"<div style='background-color:{color_def}; padding:5px; border-radius:5px; color:white; text-align:center; font-weight:bold; margin-bottom:10px;'>{defensa_estado}</div>", unsafe_allow_html=True)
+                
+                if penalizacion_fatiga > 0:
+                    st.write(f"📊 Pred: **{pred_total:.1f} pts** *(Ajuste Fatiga: -{penalizacion_fatiga:.1f})*")
+                else:
+                    st.write(f"📊 Pred: **{pred_total:.1f} pts**")
+                    
+                st.write(f"⬆️ Over: **{prob_over:.1%}**")
+                st.write(f"⬇️ Under: **{prob_under:.1%}**")
+                
+                if prob_over > 0.60: 
+                    st.success("🔥 VALUE: OVER")
+                    cuota_decimal = 1.90
+                    b = cuota_decimal - 1
+                    kelly_over = max(0, (b * prob_over - (1 - prob_over)) / b)
+                    st.info(f"💰 Apuesta: **${bankroll * (kelly_over / 2):.2f}**")
+                elif prob_under > 0.60: 
+                    st.success("🔥 VALUE: UNDER")
+                    cuota_decimal = 1.90
+                    b = cuota_decimal - 1
+                    kelly_under = max(0, (b * prob_under - (1 - prob_under)) / b)
+                    st.info(f"💰 Apuesta: **${bankroll * (kelly_under / 2):.2f}**")
+                else:
+                    st.info("Sin Value Bet (prob < 60%)")
+                
+                st.markdown("---")
+                st.markdown(f"**⏱️ Primera Mitad**")
+                st.write(f"📊 Pred 1H: **{pred_fh:.1f} pts**")
+                st.write(f"⬆️ Over {linea_apuestas/2:.1f}: **{prob_over_fh:.1%}**")
+                st.write(f"⬇️ Under {linea_apuestas/2:.1f}: **{1-prob_over_fh:.1%}**")
+                
+                st.markdown("---")
+                st.markdown("**Puntos por Equipo**")
+                st.write(f"🏠 {eq_local}: **{pts_local:.1f}**")
+                st.write(f"✈️ {eq_visita}: **{pts_visita:.1f}**")
+            
+            st.markdown("---")
+            tendencia_local = get_ultimos_totales(eq_local)
+            tendencia_visita = get_ultimos_totales(eq_visita)
+            if len(tendencia_local) > 0 or len(tendencia_visita) > 0:
+                chart_data = pd.DataFrame()
+                if len(tendencia_local) > 0: chart_data[eq_local] = tendencia_local['pred_total_pts'].values
+                if len(tendencia_visita) > 0: chart_data[eq_visita] = tendencia_visita['pred_total_pts'].values
+                st.line_chart(chart_data)
+
+# ==========================================
+# PESTAÑA 2: PLAYER PROPS (CON ESTRELLAS)
+# ==========================================
 with tab2:
     st.subheader("Predicciones de Jugadores (Player Props)")
     if len(props_df) == 0:
@@ -114,7 +284,6 @@ with tab2:
         if not jugadores_equipo:
             st.info(f"No hay jugadores entrenados para {equipo_sel}.")
         else:
-            # Formatear el nombre con estrellas si es un jugador top
             def formato_jugador(jugador):
                 pred = props_df[props_df['jugador'] == jugador]['pred_puntos'].values[0]
                 if pred >= 25.0:
@@ -127,7 +296,6 @@ with tab2:
             opciones_jugadores = [formato_jugador(j) for j in jugadores_equipo]
             jugador_sel_str = st.selectbox("2. Selecciona el Jugador", opciones_jugadores)
             
-            # Extraer el nombre real del jugador
             jugador_sel = jugador_sel_str.replace("⭐ ", "").replace("🔥 ", "").replace(" (Superestrella)", "").replace(" (Anotador Elite)", "")
             
             datos_jug = props_df[props_df['jugador'] == jugador_sel].iloc[0]
@@ -135,7 +303,6 @@ with tab2:
             sigma_jug = datos_jug['sigma']
             prom5 = datos_jug['promedio_5']
             
-            # Mostrar la etiqueta grande en el panel principal
             if pred >= 25.0:
                 st.markdown("<h3>⭐ JUGADOR SUPERESTRELLA</h3>", unsafe_allow_html=True)
             elif pred >= 18.0:
