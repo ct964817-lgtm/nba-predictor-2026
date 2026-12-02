@@ -6,18 +6,9 @@ from scipy.stats import norm
 import pickle
 import os
 from datetime import timedelta
-from getodds import public_board
 
 st.set_page_config(page_title="NBA Predictor 2026-27", page_icon="🏀", layout="wide")
 st.title("🏀 NBA Predictor 2026-27")
-
-@st.cache_data(ttl=300) # Cache de 5 minutos para las cuotas
-def get_odds():
-    try:
-        board = public_board("nba")
-        return board['rows']
-    except:
-        return []
 
 @st.cache_data
 def load_data():
@@ -67,7 +58,6 @@ try:
     def_df = load_def_ratings()
     props_df = load_props_predictions()
     models, model_fh = load_models()
-    odds_data = get_odds()
     sigma_base = models['sigma']
     sigma_fh = model_fh['sigma']
 except Exception as e:
@@ -97,16 +87,6 @@ def jugo_ayer(equipo, fecha_actual, df_completo):
     ]
     return len(partidos_ayer) > 0
 
-def american_to_decimal(american):
-    try:
-        american = float(american)
-        if american > 0:
-            return (american / 100) + 1
-        else:
-            return (100 / abs(american)) + 1
-    except:
-        return 1.90
-
 st.sidebar.header("Filtros Globales")
 bankroll = st.sidebar.number_input("Tu Bankroll ($)", value=1000, step=100)
 st.sidebar.markdown("---")
@@ -134,36 +114,23 @@ with tab1:
         idx = opciones_partidos.index(partido_sel_str)
         row = partidos_dia.iloc[idx]
         
-        eq_local = row['home_team']
-        eq_visita = row['away_team']
-        
-        # --- LÓGICA DE CUOTAS AUTOMÁTICAS ---
-        cuota_total_over = 1.90
-        cuota_total_under = 1.90
-        linea_total_draft = 220.5
-        
-        if len(odds_data) > 0:
-            # Buscar el partido en DraftKings (usando el nombre del equipo local)
-            for odd in odds_data:
-                if eq_local.split()[-1] in odd['home'] and odd['market'] == 'total':
-                    linea_total_draft = odd.get('line', 220.5)
-                    if odd['side'] == 'over':
-                        cuota_total_over = american_to_decimal(odd['american'])
-                    elif odd['side'] == 'under':
-                        cuota_total_under = american_to_decimal(odd['american'])
-        
         col_l1, col_l2 = st.columns(2)
         with col_l1:
-            # Auto-completar con la línea de DraftKings
-            linea_apuestas = st.number_input("Línea Total Puntos (Auto-DraftKings)", min_value=100.0, max_value=300.0, value=float(linea_total_draft), step=0.5)
+            linea_apuestas = st.number_input("Línea Total Puntos (Partido)", min_value=100.0, max_value=300.0, value=220.5, step=0.5)
         with col_l2:
             linea_spread = st.number_input("Línea Spread (Local)", min_value=-30.0, max_value=30.0, value=-4.5, step=0.5)
+        
+        eq_local = row['home_team']
+        eq_visita = row['away_team']
         
         inj_local = lesiones[lesiones['team'].str.contains(eq_local.split()[-1], case=False, na=False)]
         inj_visita = lesiones[lesiones['team'].str.contains(eq_visita.split()[-1], case=False, na=False)]
         
         fatiga_local_bool = jugo_ayer(eq_local, fecha_obj, df)
         fatiga_visita_bool = jugo_ayer(eq_visita, fecha_obj, df)
+        
+        fatiga_local = "🔋 **Fatiga: Jugó Ayer (B2B)**" if fatiga_local_bool else ""
+        fatiga_visita = "🔋 **Fatiga: Jugó Ayer (B2B)**" if fatiga_visita_bool else ""
         
         penalizacion_fatiga = 0.0
         if fatiga_local_bool: penalizacion_fatiga += 3.0
@@ -191,6 +158,7 @@ with tab1:
             defensa_estado, color_def, ajuste_defensa = "⚖️ Defensas Promedio", "gray", 0.0
         
         pred_total = row['pred_total_pts'] + ajuste_defensa - (penalty_local + penalty_visita) - penalizacion_fatiga
+        
         sigma_agresivo = sigma_base * 0.85 
         
         prob_over = 1 - norm.cdf(linea_apuestas, loc=pred_total, scale=sigma_agresivo)
@@ -221,12 +189,12 @@ with tab1:
                 st.markdown(f"<div style='background-color:{color}; padding:5px; border-radius:5px; color:white; text-align:center; font-weight:bold; margin-bottom:10px;'>{estado}</div>", unsafe_allow_html=True)
                 
                 st.markdown(f"<div style='display:flex; align-items:center;'>{get_logo_html(row['away_team'])} <b>{row['away_team']}</b></div>", unsafe_allow_html=True)
-                if fatiga_visita_bool: st.markdown(f"<span style='color:red; font-size:12px;'>🔋 **Fatiga: Jugó Ayer (B2B)**</span>", unsafe_allow_html=True)
+                if fatiga_visita_bool: st.markdown(f"<span style='color:red; font-size:12px;'>{fatiga_visita}</span>", unsafe_allow_html=True)
                 
                 st.markdown("<div style='margin-left: 20px; color:gray;'>@</div>", unsafe_allow_html=True)
                 
                 st.markdown(f"<div style='display:flex; align-items:center;'>{get_logo_html(row['home_team'])} <b>{row['home_team']}</b></div>", unsafe_allow_html=True)
-                if fatiga_local_bool: st.markdown(f"<span style='color:red; font-size:12px;'>🔋 **Fatiga: Jugó Ayer (B2B)**</span>", unsafe_allow_html=True)
+                if fatiga_local_bool: st.markdown(f"<span style='color:red; font-size:12px;'>{fatiga_local}</span>", unsafe_allow_html=True)
                 
                 st.caption(f"Game ID: {row['gameId']}")
                 st.markdown("---")
@@ -251,21 +219,28 @@ with tab1:
                     st.write(f"🏠 {eq_local} ({linea_spread}): **{prob_local_cubre:.1%}**")
                     st.write(f"✈️ {eq_visita} (+{abs(linea_spread)}): **{prob_visita_cubre:.1%}**")
             with col3:
-                st.markdown(f"**Totales (Línea DK: {linea_apuestas})**")
+                st.markdown(f"**Totales (Línea: {linea_apuestas})**")
                 st.markdown(f"<div style='background-color:{color_def}; padding:5px; border-radius:5px; color:white; text-align:center; font-weight:bold; margin-bottom:10px;'>{defensa_estado}</div>", unsafe_allow_html=True)
                 
-                st.write(f"📊 Pred: **{pred_total:.1f} pts**")
-                st.write(f"⬆️ Over: **{prob_over:.1%}** (Cuota: {cuota_total_over:.2f})")
-                st.write(f"⬇️ Under: **{prob_under:.1%}** (Cuota: {cuota_total_under:.2f})")
+                if penalizacion_fatiga > 0:
+                    st.write(f"📊 Pred: **{pred_total:.1f} pts** *(Ajuste Fatiga: -{penalizacion_fatiga:.1f})*")
+                else:
+                    st.write(f"📊 Pred: **{pred_total:.1f} pts**")
+                    
+                st.write(f"⬆️ Over: **{prob_over:.1%}**")
+                st.write(f"⬇️ Under: **{prob_under:.1%}**")
                 
-                # CÁLCULO DE VALOR REAL USANDO LAS CUOTAS
-                if prob_over > 0.60:
-                    kelly_over = max(0, (cuota_total_over - 1) * prob_over - (1 - prob_over)) / (cuota_total_over - 1)
+                if prob_over > 0.60: 
                     st.success("🔥 VALUE: OVER")
+                    cuota_decimal = 1.90
+                    b = cuota_decimal - 1
+                    kelly_over = max(0, (b * prob_over - (1 - prob_over)) / b)
                     st.info(f"💰 Apuesta: **${bankroll * (kelly_over / 2):.2f}**")
-                elif prob_under > 0.60:
-                    kelly_under = max(0, (cuota_total_under - 1) * prob_under - (1 - prob_under)) / (cuota_total_under - 1)
+                elif prob_under > 0.60: 
                     st.success("🔥 VALUE: UNDER")
+                    cuota_decimal = 1.90
+                    b = cuota_decimal - 1
+                    kelly_under = max(0, (b * prob_under - (1 - prob_under)) / b)
                     st.info(f"💰 Apuesta: **${bankroll * (kelly_under / 2):.2f}**")
                 else:
                     st.info("Sin Value Bet (prob < 60%)")
@@ -291,7 +266,6 @@ with tab1:
                 st.line_chart(chart_data)
 
 with tab2:
-    # ... (Pestaña de Props igual, no se toca) ...
     st.subheader("Predicciones de Jugadores (Player Props)")
     if len(props_df) == 0:
         st.warning("No hay datos de props disponibles.")
@@ -314,6 +288,7 @@ with tab2:
 
             opciones_jugadores = [formato_jugador(j) for j in jugadores_equipo]
             jugador_sel_str = st.selectbox("2. Selecciona el Jugador", opciones_jugadores)
+            
             jugador_sel = jugador_sel_str.replace("⭐ ", "").replace("🔥 ", "").replace(" (Superestrella)", "").replace(" (Anotador Elite)", "")
             
             datos_jug = props_df[props_df['jugador'] == jugador_sel].iloc[0]
