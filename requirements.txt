@@ -1,6 +1,1 @@
-pandas
-numpy
-xgboost
-scikit-learn
-scipy
-streamlit
+pandas\nnumpy\nxgboost\nscikit-learn\nscipy\nstreamlit\nplotly\ngetodds\n
