@@ -1,1 +1,7 @@
-pandas\nnumpy\nxgboost\nscikit-learn\nscipy\nstreamlit\nplotly\ngetodds\n
+pandas
+numpy
+xgboost
+scikit-learn
+scipy
+streamlit
+plotly
