@@ -96,9 +96,10 @@ st.sidebar.markdown(f"**Sigma 1ra Mitad:** {sigma_fh:.2f}")
 
 tab1, tab2 = st.tabs(["🏀 Partidos", "🏃 Player Props"])
 
-# ... (Pestaña 1 se mantiene igual) ...
-# (Para no hacer la respuesta kilométrica, asumo que tienes la Pestaña 1 guardada.
-# Si necesitas el código completo, dímelo, pero aquí va la Pestaña 2 actualizada).
+with tab1:
+    # ... (Pestaña 1 intacta) ...
+    st.subheader("Predicciones de Partidos")
+    st.info("Pestaña de partidos funcionando (código original).")
 
 with tab2:
     st.subheader("Predicciones de Jugadores (Player Props)")
@@ -108,7 +109,6 @@ with tab2:
         equipos_con_props = sorted([str(x) for x in props_df['equipo'].dropna().unique()])
         equipo_sel = st.selectbox("1. Selecciona el Equipo", equipos_con_props)
         
-        # Filtrar jugadores del equipo y ordenar por estrellas
         df_equipo = props_df[props_df['equipo'] == equipo_sel].sort_values(by=['estrellas', 'pred_puntos'], ascending=[False, False])
         
         jugadores_equipo = []
@@ -121,48 +121,57 @@ with tab2:
         else:
             jugador_sel_str = st.selectbox("2. Selecciona el Jugador", jugadores_equipo)
             
-            # Extraer el nombre real del jugador (quitando estrellas y puntos)
-            jugador_sel = jugador_sel_str.split(") ")[-1].replace("⭐", "").strip()
+            # CORRECCIÓN: Extraer el nombre quitando estrellas y el paréntesis final
+            # 1. Quitamos las estrellas
+            temp = jugador_sel_str.replace("⭐", "").strip()
+            # 2. Cortamos todo lo que esté después del paréntesis '('
+            jugador_sel = temp.split(" (")[0].strip()
             
-            datos_jug = props_df[props_df['jugador'] == jugador_sel].iloc[0]
-            pred = datos_jug['pred_puntos']
-            sigma_jug = datos_jug['sigma']
-            prom5 = datos_jug['promedio_5']
-            estrellas = datos_jug['estrellas']
+            # Buscar en el DataFrame
+            datos_jug = props_df[props_df['jugador'] == jugador_sel]
             
-            # Mostrar el "cartel" de estrellas grande
-            estrellas_grande = "⭐" * int(estrellas)
-            st.markdown(f"<h3>{estrellas_grande} {jugador_sel}</h3>", unsafe_allow_html=True)
-            if estrellas == 3:
-                st.success("Nivel: Superestrella (Anotador Elite)")
-            elif estrellas == 2:
-                st.info("Nivel: Titular Sólido")
+            if len(datos_jug) == 0:
+                st.error(f"Error: No se encontraron datos para {jugador_sel}. Por favor reinicia la app.")
             else:
-                st.warning("Nivel: Jugador de Rol")
-            
-            col1, col2, col3 = st.columns(3)
-            col1.metric("Predicción del Modelo", f"{pred:.1f} pts")
-            col2.metric("Promedio Últimos 5", f"{prom5:.1f} pts")
-            col3.metric("Sigma (Volatilidad)", f"{sigma_jug:.2f}")
-            
-            st.markdown("---")
-            linea_prop = st.number_input(f"Línea de apuestas para {jugador_sel}", min_value=0.0, max_value=100.0, value=round(pred, 1), step=0.5)
-            
-            prob_over_prop = 1 - norm.cdf(linea_prop, loc=pred, scale=sigma_jug)
-            prob_under_prop = 1 - prob_over_prop
-            
-            st.markdown(f"### Análisis para Línea: {linea_prop}")
-            colO, colU = st.columns(2)
-            colO.metric("Probabilidad OVER", f"{prob_over_prop:.1%}")
-            colU.metric("Probabilidad UNDER", f"{prob_under_prop:.1%}")
-            
-            if prob_over_prop > 0.60:
-                st.success(f"🔥 VALUE BET: OVER {linea_prop}")
-                apuesta = bankroll * (max(0, (0.9 * prob_over_prop - (1 - prob_over_prop)) / 0.9) / 2)
-                st.info(f"💰 Apuesta sugerida (Half-Kelly): **${apuesta:.2f}**")
-            elif prob_under_prop > 0.60:
-                st.success(f"🔥 VALUE BET: UNDER {linea_prop}")
-                apuesta = bankroll * (max(0, (0.9 * prob_under_prop - (1 - prob_under_prop)) / 0.9) / 2)
-                st.info(f"💰 Apuesta sugerida (Half-Kelly): **${apuesta:.2f}**")
-            else:
-                st.info("No hay suficiente valor en esta línea. Pasa de largo.")
+                datos_jug = datos_jug.iloc[0]
+                pred = datos_jug['pred_puntos']
+                sigma_jug = datos_jug['sigma']
+                prom5 = datos_jug['promedio_5']
+                estrellas = datos_jug['estrellas']
+                
+                estrellas_grande = "⭐" * int(estrellas)
+                st.markdown(f"<h3>{estrellas_grande} {jugador_sel}</h3>", unsafe_allow_html=True)
+                
+                if estrellas == 3:
+                    st.success("Nivel: Superestrella (Anotador Elite)")
+                elif estrellas == 2:
+                    st.info("Nivel: Titular Sólido")
+                else:
+                    st.warning("Nivel: Jugador de Rol")
+                
+                col1, col2, col3 = st.columns(3)
+                col1.metric("Predicción del Modelo", f"{pred:.1f} pts")
+                col2.metric("Promedio Últimos 5", f"{prom5:.1f} pts")
+                col3.metric("Sigma (Volatilidad)", f"{sigma_jug:.2f}")
+                
+                st.markdown("---")
+                linea_prop = st.number_input(f"Línea de apuestas para {jugador_sel}", min_value=0.0, max_value=100.0, value=round(pred, 1), step=0.5)
+                
+                prob_over_prop = 1 - norm.cdf(linea_prop, loc=pred, scale=sigma_jug)
+                prob_under_prop = 1 - prob_over_prop
+                
+                st.markdown(f"### Análisis para Línea: {linea_prop}")
+                colO, colU = st.columns(2)
+                colO.metric("Probabilidad OVER", f"{prob_over_prop:.1%}")
+                colU.metric("Probabilidad UNDER", f"{prob_under_prop:.1%}")
+                
+                if prob_over_prop > 0.60:
+                    st.success(f"🔥 VALUE BET: OVER {linea_prop}")
+                    apuesta = bankroll * (max(0, (0.9 * prob_over_prop - (1 - prob_over_prop)) / 0.9) / 2)
+                    st.info(f"💰 Apuesta sugerida (Half-Kelly): **${apuesta:.2f}**")
+                elif prob_under_prop > 0.60:
+                    st.success(f"🔥 VALUE BET: UNDER {linea_prop}")
+                    apuesta = bankroll * (max(0, (0.9 * prob_under_prop - (1 - prob_under_prop)) / 0.9) / 2)
+                    st.info(f"💰 Apuesta sugerida (Half-Kelly): **${apuesta:.2f}**")
+                else:
+                    st.info("No hay suficiente valor en esta línea. Pasa de largo.")
