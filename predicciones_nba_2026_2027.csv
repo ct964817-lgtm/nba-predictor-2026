@@ -1,4 +1,4 @@
-gameId,date,matchday,local,visitante,pred_total_pts,p_home,p_away
+gameId,date,matchday,home_team,away_team,pred_total_pts,p_home,p_away
 22601204,2026-12-05 22:00:00,7,Trail Blazers,Grizzlies,229.4,0.5967,0.4033
 22601201,2026-12-05 19:30:00,7,Pistons,Celtics,229.4,0.5967,0.4033
 22601203,2026-12-04 21:30:00,7,Mavericks,Spurs,229.4,0.5967,0.4033
