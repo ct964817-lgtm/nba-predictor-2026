@@ -16,13 +16,20 @@ def load_data():
     h2h = pd.read_csv("nba_h2h.csv")
     df = df.merge(h2h, on='gameId', how='left')
     df['date'] = pd.to_datetime(df['date'], errors='coerce')
+    # BLINDAJE: Eliminar filas donde falte el nombre de algún equipo
+    df = df.dropna(subset=['home_team', 'away_team'])
+    # Asegurar que sean strings
+    df['home_team'] = df['home_team'].astype(str)
+    df['away_team'] = df['away_team'].astype(str)
     return df.dropna(subset=['date'])
 
 @st.cache_data
 def load_injuries():
     if os.path.exists("lesiones_nba.csv"):
         df = pd.read_csv("lesiones_nba.csv")
-        if len(df) > 0: return df
+        if len(df) > 0: 
+            df['team'] = df['team'].astype(str) # Blindaje
+            return df
     return pd.DataFrame(columns=['team', 'player_name', 'current_status', 'reason'])
 
 @st.cache_data
@@ -40,7 +47,9 @@ def load_def_ratings():
 @st.cache_data
 def load_props_predictions():
     if os.path.exists("player_props_predictions.csv"):
-        return pd.read_csv("player_props_predictions.csv")
+        df = pd.read_csv("player_props_predictions.csv")
+        df = df.dropna(subset=['jugador', 'equipo']) # Blindaje
+        return df
     return pd.DataFrame(columns=['jugador', 'equipo', 'pred_puntos', 'sigma', 'promedio_5', 'estrellas'])
 
 @st.cache_resource
@@ -70,16 +79,19 @@ def_dict = dict(zip(def_df['team_name'], def_df['def_rating'])) if len(def_df) >
 logos = {'Atlanta Hawks': 'atl', 'Boston Celtics': 'bos', 'Brooklyn Nets': 'bkn', 'Charlotte Hornets': 'cha', 'Chicago Bulls': 'chi', 'Cleveland Cavaliers': 'cle', 'Dallas Mavericks': 'dal', 'Denver Nuggets': 'den', 'Detroit Pistons': 'det', 'Golden State Warriors': 'gs', 'Houston Rockets': 'hou', 'Indiana Pacers': 'ind', 'LA Clippers': 'lac', 'Los Angeles Lakers': 'lal', 'Memphis Grizzlies': 'mem', 'Miami Heat': 'mia', 'Milwaukee Bucks': 'mil', 'Minnesota Timberwolves': 'min', 'New Orleans Pelicans': 'no', 'New York Knicks': 'ny', 'Oklahoma City Thunder': 'okc', 'Orlando Magic': 'orl', 'Philadelphia 76ers': 'phi', 'Phoenix Suns': 'phx', 'Portland Trail Blazers': 'por', 'Sacramento Kings': 'sac', 'San Antonio Spurs': 'sa', 'Toronto Raptors': 'tor', 'Utah Jazz': 'utah', 'Washington Wizards': 'wsh'}
 
 def get_logo_html(team_name, height=40):
+    if pd.isna(team_name): return ""
     for nombre, abbr in logos.items():
         if nombre in team_name or team_name in nombre:
             return f'<img src="https://a.espncdn.com/i/teamlogos/nba/500/{abbr}.png" height="{height}" style="vertical-align: middle; margin-right: 10px;">'
     return ""
 
 def get_ultimos_totales(team_name, n=5):
+    if pd.isna(team_name): return pd.DataFrame()
     mask = (df['home_team'] == team_name) | (df['away_team'] == team_name)
     return df[mask].sort_values('date').tail(n).copy()[['date', 'pred_total_pts']].set_index('date')
 
 def jugo_ayer(equipo, fecha_actual, df_completo):
+    if pd.isna(equipo): return False
     fecha_ayer = fecha_actual - timedelta(days=1)
     partidos_ayer = df_completo[
         (df_completo['date'].dt.date == fecha_ayer) & 
@@ -96,9 +108,6 @@ st.sidebar.markdown(f"**Sigma 1ra Mitad:** {sigma_fh:.2f}")
 
 tab1, tab2 = st.tabs(["🏀 Partidos", "🏃 Player Props"])
 
-# ==========================================
-# PESTAÑA 1: PARTIDOS (INTACTA)
-# ==========================================
 with tab1:
     st.subheader("Predicciones de Partidos")
     
@@ -126,8 +135,14 @@ with tab1:
         eq_local = row['home_team']
         eq_visita = row['away_team']
         
-        inj_local = lesiones[lesiones['team'].str.contains(eq_local.split()[-1], case=False, na=False)]
-        inj_visita = lesiones[lesiones['team'].str.contains(eq_visita.split()[-1], case=False, na=False)]
+        # Blindaje en la búsqueda de lesiones
+        inj_local = pd.DataFrame(columns=['player_name', 'current_status'])
+        inj_visita = pd.DataFrame(columns=['player_name', 'current_status'])
+        
+        if not pd.isna(eq_local) and len(str(eq_local).split()) > 0:
+            inj_local = lesiones[lesiones['team'].str.contains(str(eq_local).split()[-1], case=False, na=False)]
+        if not pd.isna(eq_visita) and len(str(eq_visita).split()) > 0:
+            inj_visita = lesiones[lesiones['team'].str.contains(str(eq_visita).split()[-1], case=False, na=False)]
         
         fatiga_local_bool = jugo_ayer(eq_local, fecha_obj, df)
         fatiga_visita_bool = jugo_ayer(eq_visita, fecha_obj, df)
@@ -149,8 +164,8 @@ with tab1:
         p_home_ajustada = max(0.05, min(0.95, row['p_home'] + ajuste_prob))
         p_away_ajustada = 1 - p_home_ajustada
         
-        def_local = def_dict.get(eq_local, 110.0)
-        def_visita = def_dict.get(eq_visita, 110.0)
+        def_local = def_dict.get(eq_local, 110.0) if not pd.isna(eq_local) else 110.0
+        def_visita = def_dict.get(eq_visita, 110.0) if not pd.isna(eq_visita) else 110.0
         def_total = def_local + def_visita
         
         if def_total > 225:
@@ -269,9 +284,6 @@ with tab1:
                 if len(tendencia_visita) > 0: chart_data[eq_visita] = tendencia_visita['pred_total_pts'].values
                 st.line_chart(chart_data)
 
-# ==========================================
-# PESTAÑA 2: PLAYER PROPS (CON ESTRELLAS)
-# ==========================================
 with tab2:
     st.subheader("Predicciones de Jugadores (Player Props)")
     if len(props_df) == 0:
@@ -292,7 +304,6 @@ with tab2:
         else:
             jugador_sel_str = st.selectbox("2. Selecciona el Jugador", jugadores_equipo)
             
-            # CORRECCIÓN DE EXTRACCIÓN
             temp = jugador_sel_str.replace("⭐", "").strip()
             jugador_sel = temp.split(" (")[0].strip()
             
