@@ -1,178 +1,178 @@
 jugador,equipo,pred_puntos,sigma,promedio_5,estrellas
-Jalen Johnson,Atlanta Hawks,22.3,5.98,23.4,3
-CJ McCollum,Atlanta Hawks,20.3,6.37,13.8,3
-Trae Young,Washington Wizards,14.9,6.64,17.8,2
-Nickeil Alexander-Walker,Atlanta Hawks,14.7,4.71,20.0,2
-De'Andre Hunter,Sacramento Kings,13.1,5.28,12.2,2
-Dejounte Murray,New Orleans Pelicans,12.3,5.76,11.0,2
-Jayson Tatum,Boston Celtics,24.9,7.06,26.6,3
-Jaylen Brown,Boston Celtics,21.7,7.61,22.6,3
-Derrick White,Boston Celtics,16.7,5.87,11.8,2
-Paul George,Boston Celtics,16.4,6.66,13.4,2
-Anfernee Simons,Boston Celtics,13.5,6.65,7.4,2
-Kevin Durant,Brooklyn Nets,24.4,6.58,19.8,3
+Nickeil Alexander-Walker,Atlanta Hawks,22.5,4.71,18.4,3
+Jalen Johnson,Atlanta Hawks,21.5,5.92,23.4,3
+CJ McCollum,Atlanta Hawks,20.0,6.35,13.8,2
+Trae Young,Atlanta Hawks,14.8,6.67,17.8,2
+De'Andre Hunter,Atlanta Hawks,13.4,5.22,12.2,2
+Dejounte Murray,Phoenix Suns,12.3,5.76,11.0,2
+Jayson Tatum,Boston Celtics,25.3,7.06,24.6,3
+Jaylen Brown,Philadelphia 76ers,21.5,7.63,22.6,3
+Paul George,Boston Celtics,16.4,6.63,13.8,2
+Derrick White,Boston Celtics,14.9,5.85,12.6,2
+Anfernee Simons,Boston Celtics,7.2,6.67,9.4,1
+Kevin Durant,Brooklyn Nets,24.3,6.62,19.8,3
 Julius Randle,Brooklyn Nets,22.2,6.31,25.2,3
 Michael Porter Jr.,Brooklyn Nets,17.3,5.84,17.4,2
-Mikal Bridges,Brooklyn Nets,14.9,5.96,14.2,2
-Kyrie Irving,Brooklyn Nets,14.3,6.58,16.8,2
-Cam Thomas,Brooklyn Nets,11.4,7.83,5.2,1
+Kyrie Irving,Brooklyn Nets,17.0,6.57,16.4,2
+Mikal Bridges,Brooklyn Nets,14.8,5.96,14.2,2
+Cam Thomas,Brooklyn Nets,10.1,7.89,5.2,1
 LaMelo Ball,Minnesota Timberwolves,21.6,5.83,13.6,3
-P.J. Washington,Charlotte Hornets,15.0,5.72,12.2,2
+Miles Bridges,Phoenix Suns,13.5,5.24,12.2,2
 Brandon Miller,Charlotte Hornets,13.2,5.46,20.4,2
-Miles Bridges,Charlotte Hornets,13.0,5.27,12.2,2
-Naz Reid,Charlotte Hornets,12.5,4.99,19.4,2
+P.J. Washington,Charlotte Hornets,12.6,5.73,14.4,2
+Naz Reid,Charlotte Hornets,11.9,5.05,19.4,1
 Coby White,Chicago Bulls,20.6,5.73,22.4,3
+Zach LaVine,Chicago Bulls,18.7,6.68,12.4,2
 Norman Powell,Chicago Bulls,18.6,6.61,22.6,2
-Zach LaVine,Chicago Bulls,18.0,6.59,12.4,2
 Caleb Wilson,Chicago Bulls,15.3,0.65,18.0,2
-Collin Sexton,Chicago Bulls,11.4,5.22,8.4,1
 Josh Giddey,Chicago Bulls,11.4,5.04,9.4,1
+Collin Sexton,Chicago Bulls,11.1,5.23,8.4,1
 Donovan Mitchell,Cleveland Cavaliers,27.1,7.83,26.4,3
-James Harden,Cleveland Cavaliers,22.3,6.42,26.8,3
+James Harden,Cleveland Cavaliers,22.4,6.42,26.8,3
 Darius Garland,Cleveland Cavaliers,18.0,6.0,19.0,2
-Jarrett Allen,Cleveland Cavaliers,15.3,4.91,12.4,2
-De'Andre Hunter,Sacramento Kings,13.1,5.28,12.2,2
-Evan Mobley,Cleveland Cavaliers,13.0,4.98,15.0,2
-Luka Doncic,Dallas Mavericks,32.5,8.34,29.6,3
-Cooper Flagg,Dallas Mavericks,27.4,5.02,25.0,3
-Anthony Davis,Dallas Mavericks,22.4,7.63,27.2,3
+Jarrett Allen,Cleveland Cavaliers,15.6,4.93,12.4,2
+De'Andre Hunter,Cleveland Cavaliers,13.4,5.22,12.2,2
+Evan Mobley,Cleveland Cavaliers,13.2,4.95,15.0,2
+Cooper Flagg,Dallas Mavericks,34.5,5.02,26.2,3
+Luka Doncic,Dallas Mavericks,32.4,8.34,29.6,3
+Anthony Davis,Dallas Mavericks,22.2,7.62,27.2,3
 Klay Thompson,Dallas Mavericks,17.8,6.07,13.2,2
-Kyrie Irving,Dallas Mavericks,14.3,6.58,16.8,2
-Naji Marshall,Dallas Mavericks,6.9,4.74,9.4,1
-Jamal Murray,Denver Nuggets,29.1,7.33,26.6,3
-Nikola Jokic,Denver Nuggets,26.7,7.53,24.8,3
+Kyrie Irving,Dallas Mavericks,17.0,6.57,16.4,2
+Naji Marshall,Dallas Mavericks,8.1,4.84,9.4,1
+Jamal Murray,Denver Nuggets,28.8,7.35,26.6,3
+Nikola Jokic,Denver Nuggets,27.2,7.59,24.8,3
 Michael Porter Jr.,Denver Nuggets,17.3,5.84,17.4,2
-Russell Westbrook,Denver Nuggets,13.6,5.17,15.0,2
+Russell Westbrook,Denver Nuggets,13.3,5.12,15.0,2
 Cameron Johnson,Denver Nuggets,13.2,5.46,15.0,2
 Aaron Gordon,Denver Nuggets,10.9,5.46,11.6,1
-Saddiq Bey,Detroit Pistons,18.5,4.72,9.8,2
-Cade Cunningham,Detroit Pistons,15.4,7.86,17.6,2
-Malik Beasley,Detroit Pistons,15.2,4.8,12.8,2
-Isaiah Joe,Detroit Pistons,13.1,4.85,20.6,2
-Bojan Bogdanovic,Detroit Pistons,9.0,4.48,9.2,1
-Jalen Duren,Detroit Pistons,8.2,5.04,12.8,1
+Saddiq Bey,Detroit Pistons,18.5,4.77,9.8,2
+Isaiah Joe,Detroit Pistons,17.3,4.75,19.8,2
+Malik Beasley,Detroit Pistons,15.1,4.79,12.8,2
+Cade Cunningham,Detroit Pistons,13.7,7.82,17.6,2
+Bojan Bogdanovic,Detroit Pistons,8.9,4.49,9.2,1
+Jalen Duren,Detroit Pistons,8.5,5.07,12.8,1
 Yaxel Lendeborg,Golden State Warriors,22.5,1.33,16.4,3
-Stephen Curry,Golden State Warriors,19.8,8.44,32.0,2
+Stephen Curry,Golden State Warriors,19.3,8.42,32.0,2
 Klay Thompson,Golden State Warriors,17.8,6.07,13.2,2
 Jimmy Butler,Golden State Warriors,15.8,6.82,20.8,2
-Jonathan Kuminga,Golden State Warriors,14.8,5.29,15.0,2
-Jordan Poole,Golden State Warriors,14.7,6.68,20.4,2
-Kevin Durant,Houston Rockets,24.4,6.58,19.8,3
-Amen Thompson,Houston Rockets,19.7,5.12,20.4,2
-Alperen Sengun,Houston Rockets,18.9,6.09,23.8,2
-Jalen Green,Houston Rockets,14.8,6.74,15.0,2
-Fred VanVleet,Houston Rockets,8.5,6.25,13.2,1
-Kevin Porter Jr.,Houston Rockets,3.3,4.98,4.8,1
+Jordan Poole,Golden State Warriors,15.2,6.73,20.4,2
+Jonathan Kuminga,Golden State Warriors,14.9,5.32,15.0,2
+Kevin Durant,Houston Rockets,24.3,6.62,19.8,3
+Amen Thompson,Houston Rockets,19.9,5.15,20.4,2
+Alperen Sengun,Houston Rockets,18.4,6.07,23.8,2
+Jalen Green,New Orleans Pelicans,15.0,6.74,15.0,2
+Fred VanVleet,Houston Rockets,7.5,6.28,13.2,1
+Kevin Porter Jr.,Houston Rockets,3.0,4.98,4.8,1
 Pascal Siakam,Indiana Pacers,18.8,6.51,21.6,2
-Tyrese Haliburton,Indiana Pacers,16.1,6.04,20.8,2
+Tyrese Haliburton,Indiana Pacers,16.5,6.07,20.8,2
 Buddy Hield,Indiana Pacers,15.0,5.42,16.8,2
-Kelly Oubre Jr.,Indiana Pacers,11.7,5.33,15.8,1
+Kelly Oubre Jr.,Indiana Pacers,12.0,5.33,15.8,2
 Andrew Nembhard,Indiana Pacers,8.3,4.81,11.8,1
-Myles Turner,Indiana Pacers,7.7,5.49,9.2,1
-James Harden,LA Clippers,22.3,6.42,26.8,3
+Myles Turner,Indiana Pacers,7.7,5.52,9.2,1
+James Harden,LA Clippers,22.4,6.42,26.8,3
 Norman Powell,LA Clippers,18.6,6.61,22.6,2
 Darius Garland,LA Clippers,18.0,6.0,19.0,2
-Paul George,LA Clippers,16.4,6.66,13.4,2
+Paul George,LA Clippers,16.4,6.63,13.8,2
 Rui Hachimura,LA Clippers,14.6,4.99,17.0,2
 Ivica Zubac,LA Clippers,12.6,4.58,9.6,2
-Luka Doncic,Los Angeles Lakers,32.5,8.34,29.6,3
+Luka Doncic,Los Angeles Lakers,32.4,8.34,29.6,3
 Austin Reaves,Los Angeles Lakers,23.3,6.1,25.4,3
-Anthony Davis,Los Angeles Lakers,22.4,7.63,27.2,3
-LeBron James,Los Angeles Lakers,22.0,6.13,22.4,3
+Anthony Davis,Los Angeles Lakers,22.2,7.62,27.2,3
+LeBron James,Los Angeles Lakers,22.2,6.08,22.0,3
 Rui Hachimura,Los Angeles Lakers,14.6,4.99,17.0,2
-Russell Westbrook,Los Angeles Lakers,13.6,5.17,15.0,2
+Russell Westbrook,Los Angeles Lakers,13.3,5.12,15.0,2
 Dariq Whitehead,Memphis Grizzlies,23.5,1.99,14.4,3
+Ja Morant,Memphis Grizzlies,22.1,6.39,10.0,3
 Desmond Bane,Memphis Grizzlies,20.3,5.76,18.6,3
 Cameron Boozer,Memphis Grizzlies,15.8,0.89,17.4,2
-Jaren Jackson Jr.,Memphis Grizzlies,15.6,6.02,17.8,2
-Cedric Coward,Memphis Grizzlies,15.6,2.99,18.4,2
-Ty Jerome,Memphis Grizzlies,13.6,4.72,17.4,2
-Giannis Antetokounmpo,Miami Heat,31.5,7.72,28.8,3
+Jaren Jackson Jr.,Memphis Grizzlies,15.5,6.02,17.8,2
+Cedric Coward,Memphis Grizzlies,13.3,2.88,17.6,2
+Giannis Antetokounmpo,Miami Heat,31.4,7.77,28.8,3
 Tyler Herro,Miami Heat,20.0,7.45,29.8,2
 Bam Adebayo,Miami Heat,19.3,6.27,18.6,2
 Norman Powell,Miami Heat,18.6,6.61,22.6,2
 Klay Thompson,Miami Heat,17.8,6.07,13.2,2
 Jimmy Butler,Miami Heat,15.8,6.82,20.8,2
-Giannis Antetokounmpo,Milwaukee Bucks,31.5,7.72,28.8,3
+Giannis Antetokounmpo,Miami Heat,31.4,7.77,28.8,3
 Tyler Herro,Milwaukee Bucks,20.0,7.45,29.8,2
-Jrue Holiday,Milwaukee Bucks,15.5,5.12,14.2,2
-Brook Lopez,Milwaukee Bucks,12.7,5.13,9.2,2
+Jrue Holiday,Milwaukee Bucks,15.4,5.16,14.2,2
+Brook Lopez,Milwaukee Bucks,12.7,5.16,9.2,2
 Damian Lillard,Milwaukee Bucks,5.1,6.14,12.4,1
-Kevin Porter Jr.,Milwaukee Bucks,3.3,4.98,4.8,1
-Karl-Anthony Towns,Minnesota Timberwolves,25.3,6.42,22.0,3
+Kevin Porter Jr.,Milwaukee Bucks,3.0,4.98,4.8,1
+Karl-Anthony Towns,Minnesota Timberwolves,25.2,6.41,22.0,3
 Anthony Edwards,Minnesota Timberwolves,24.3,8.22,21.2,3
 Julius Randle,Minnesota Timberwolves,22.2,6.31,25.2,3
 LaMelo Ball,Minnesota Timberwolves,21.6,5.83,13.6,3
-Jaden McDaniels,Minnesota Timberwolves,13.1,5.24,20.4,2
-Naz Reid,Minnesota Timberwolves,12.5,4.99,19.4,2
-CJ McCollum,New Orleans Pelicans,20.3,6.37,13.8,3
-Trey Murphy III,New Orleans Pelicans,20.2,6.03,21.4,3
-Saddiq Bey,New Orleans Pelicans,18.5,4.72,9.8,2
+Jaden McDaniels,Minnesota Timberwolves,13.0,5.28,20.4,2
+Naz Reid,Minnesota Timberwolves,11.9,5.05,19.4,1
+Trey Murphy III,New Orleans Pelicans,20.1,5.98,21.4,3
+CJ McCollum,New Orleans Pelicans,20.0,6.35,13.8,2
+Saddiq Bey,New Orleans Pelicans,18.5,4.77,9.8,2
 Zion Williamson,New Orleans Pelicans,18.3,6.07,21.2,2
 Jeremiah Fears,New Orleans Pelicans,17.5,3.46,15.8,2
-Brandon Ingram,New Orleans Pelicans,16.5,6.16,11.4,2
-Jalen Brunson,New York Knicks,27.1,8.33,23.0,3
-Karl-Anthony Towns,New York Knicks,25.3,6.42,22.0,3
+Brandon Ingram,New Orleans Pelicans,16.7,6.04,11.4,2
+Jalen Brunson,New York Knicks,26.5,8.36,23.0,3
+Karl-Anthony Towns,New York Knicks,25.2,6.41,22.0,3
 Julius Randle,New York Knicks,22.2,6.31,25.2,3
-RJ Barrett,New York Knicks,19.3,6.04,20.6,2
+RJ Barrett,New York Knicks,19.1,5.97,20.6,2
 Immanuel Quickley,New York Knicks,17.7,5.69,19.4,2
 OG Anunoby,New York Knicks,16.7,5.8,15.8,2
-Shai Gilgeous-Alexander,Oklahoma City Thunder,29.6,6.35,34.4,3
-Jalen Williams,Oklahoma City Thunder,14.9,5.97,13.4,2
-Jared McCain,Oklahoma City Thunder,14.4,4.24,14.2,2
-Ajay Mitchell,Oklahoma City Thunder,13.8,3.93,18.8,2
-Luguentz Dort,Oklahoma City Thunder,11.6,4.47,13.0,1
+Shai Gilgeous-Alexander,Oklahoma City Thunder,29.7,6.33,34.4,3
+Jalen Williams,Oklahoma City Thunder,15.0,5.94,13.4,2
+Jared McCain,Oklahoma City Thunder,14.9,4.25,14.2,2
+Ajay Mitchell,Oklahoma City Thunder,13.8,3.89,18.8,2
 Josh Giddey,Oklahoma City Thunder,11.4,5.04,9.4,1
+Chet Holmgren,Oklahoma City Thunder,10.3,5.06,5.2,1
 Franz Wagner,Orlando Magic,25.1,4.94,25.0,3
 Desmond Bane,Orlando Magic,20.3,5.76,18.6,3
-Jalen Suggs,Orlando Magic,9.2,4.59,8.6,1
 Wendell Carter Jr.,Orlando Magic,9.2,4.39,10.8,1
+Jalen Suggs,Orlando Magic,9.0,4.58,8.6,1
 Cole Anthony,Orlando Magic,8.3,4.71,6.0,1
 Moritz Wagner,Orlando Magic,7.8,4.13,7.8,1
-Tyrese Maxey,Philadelphia 76ers,26.1,7.67,22.4,3
-Joel Embiid,Philadelphia 76ers,24.9,7.87,24.6,3
-James Harden,Philadelphia 76ers,22.3,6.42,26.8,3
-LeBron James,Philadelphia 76ers,22.0,6.13,22.4,3
-Jaylen Brown,Philadelphia 76ers,21.7,7.61,22.6,3
-VJ Edgecombe,Philadelphia 76ers,17.8,3.95,12.8,2
-Devin Booker,Phoenix Suns,29.5,7.66,22.8,3
-Jared Butler,Phoenix Suns,25.1,3.37,14.2,3
-Kevin Durant,Phoenix Suns,24.4,6.58,19.8,3
-Mikal Bridges,Phoenix Suns,14.9,5.96,14.2,2
-Jalen Green,Phoenix Suns,14.8,6.74,15.0,2
-Dillon Brooks,Phoenix Suns,14.1,5.39,15.6,2
-Deni Avdija,Portland Trail Blazers,21.6,6.47,23.4,3
-Jrue Holiday,Portland Trail Blazers,15.5,5.12,14.2,2
-Anfernee Simons,Portland Trail Blazers,13.5,6.65,7.4,2
-Jerami Grant,Portland Trail Blazers,10.6,5.94,13.8,1
+Joel Embiid,Philadelphia 76ers,26.5,7.93,23.4,3
+Tyrese Maxey,Philadelphia 76ers,26.4,7.69,23.2,3
+James Harden,Philadelphia 76ers,22.4,6.42,26.8,3
+LeBron James,Philadelphia 76ers,22.2,6.08,22.0,3
+Jaylen Brown,Philadelphia 76ers,21.5,7.63,22.6,3
+VJ Edgecombe,Philadelphia 76ers,18.3,3.97,15.6,2
+Devin Booker,Phoenix Suns,29.3,7.65,22.8,3
+Jared Butler,Phoenix Suns,25.3,3.37,14.2,3
+Kevin Durant,Phoenix Suns,24.3,6.62,19.8,3
+Jalen Green,New Orleans Pelicans,15.0,6.74,15.0,2
+Mikal Bridges,Phoenix Suns,14.8,5.96,14.2,2
+Dillon Brooks,Phoenix Suns,13.6,5.43,15.6,2
+Deni Avdija,Portland Trail Blazers,21.6,6.4,22.6,3
+Jrue Holiday,Portland Trail Blazers,15.4,5.16,14.2,2
+Jerami Grant,Portland Trail Blazers,10.6,6.0,13.8,1
+Anfernee Simons,Portland Trail Blazers,7.2,6.67,9.4,1
 Damian Lillard,Portland Trail Blazers,5.1,6.14,12.4,1
 Darius Acuff Jr.,Sacramento Kings,25.3,1.6,23.6,3
-Domantas Sabonis,Sacramento Kings,21.1,4.97,16.4,3
-Zach LaVine,Sacramento Kings,18.0,6.59,12.4,2
-Russell Westbrook,Sacramento Kings,13.6,5.17,15.0,2
-De'Aaron Fox,Sacramento Kings,13.3,6.32,9.2,2
-DeMar DeRozan,Sacramento Kings,7.7,6.39,8.8,1
-Victor Wembanyama,San Antonio Spurs,32.1,6.59,38.2,3
-Dylan Harper,San Antonio Spurs,25.0,3.27,19.0,3
-Stephon Castle,San Antonio Spurs,23.3,4.53,22.0,3
-Devin Vassell,San Antonio Spurs,16.7,5.36,12.8,2
+Domantas Sabonis,Sacramento Kings,20.9,4.98,16.4,3
+Zach LaVine,Sacramento Kings,18.7,6.68,12.4,2
+De'Aaron Fox,Sacramento Kings,13.8,6.32,11.0,2
+Russell Westbrook,Sacramento Kings,13.3,5.12,15.0,2
+DeMar DeRozan,Sacramento Kings,7.8,6.37,8.8,1
+Victor Wembanyama,San Antonio Spurs,33.9,6.68,38.6,3
+Dylan Harper,San Antonio Spurs,27.1,3.41,23.4,3
+Stephon Castle,San Antonio Spurs,15.9,4.54,23.6,2
+De'Aaron Fox,San Antonio Spurs,13.8,6.32,11.0,2
 Jakob Poeltl,San Antonio Spurs,13.4,4.63,11.8,2
-De'Aaron Fox,San Antonio Spurs,13.3,6.32,9.2,2
-RJ Barrett,Toronto Raptors,19.3,6.04,20.6,2
+Devin Vassell,San Antonio Spurs,12.4,5.36,13.0,2
+RJ Barrett,Toronto Raptors,19.1,5.97,20.6,2
 Pascal Siakam,Toronto Raptors,18.8,6.51,21.6,2
 Immanuel Quickley,Toronto Raptors,17.7,5.69,19.4,2
+Brandon Ingram,Toronto Raptors,16.7,6.04,11.4,2
 OG Anunoby,Toronto Raptors,16.7,5.8,15.8,2
-Brandon Ingram,Toronto Raptors,16.5,6.16,11.4,2
-Fred VanVleet,Toronto Raptors,8.5,6.25,13.2,1
-Keyonte George,Utah Jazz,22.8,6.18,20.8,3
+Fred VanVleet,Toronto Raptors,7.5,6.28,13.2,1
+Keyonte George,Utah Jazz,22.9,6.17,20.8,3
 Darryn Peterson,Utah Jazz,22.1,0.57,15.4,3
-Lauri Markkanen,Utah Jazz,20.3,6.05,17.2,3
-Jaren Jackson Jr.,Utah Jazz,15.6,6.02,17.8,2
-Collin Sexton,Utah Jazz,11.4,5.22,8.4,1
-John Collins,Utah Jazz,10.9,4.67,16.0,1
+Lauri Markkanen,Utah Jazz,20.2,6.1,17.2,3
+Jaren Jackson Jr.,Utah Jazz,15.5,6.02,17.8,2
+John Collins,Detroit Pistons,11.7,4.73,14.0,1
+Collin Sexton,Utah Jazz,11.1,5.23,8.4,1
 AJ Dybantsa,Washington Wizards,23.6,0.77,17.8,3
-Anthony Davis,Washington Wizards,22.4,7.63,27.2,3
-CJ McCollum,Washington Wizards,20.3,6.37,13.8,3
+Anthony Davis,Washington Wizards,22.2,7.62,27.2,3
+CJ McCollum,Washington Wizards,20.0,6.35,13.8,2
 Kyle Kuzma,Washington Wizards,16.3,5.44,14.4,2
-Trae Young,Washington Wizards,14.9,6.64,17.8,2
-Jordan Poole,Washington Wizards,14.7,6.68,20.4,2
+Jordan Poole,Washington Wizards,15.2,6.73,20.4,2
+Trae Young,Washington Wizards,14.8,6.67,17.8,2
