@@ -1,4 +1,3 @@
-
 import streamlit as st
 import pandas as pd
 import numpy as np
@@ -14,42 +13,42 @@ st.title("🏀 NBA Predictor 2026-27")
 def load_data():
     df = pd.read_csv("predicciones_nba_2026_2027.csv", parse_dates=['date'])
     h2h = pd.read_csv("nba_h2h.csv")
-    df = df.merge(h2h, on='gameId', how='left')
+    if 'gameId' in h2h.columns and 'gameId' in df.columns:
+        df = df.merge(h2h, on='gameId', how='left')
     df['date'] = pd.to_datetime(df['date'], errors='coerce')
-    # BLINDAJE: Eliminar filas donde falte el nombre de algún equipo
     df = df.dropna(subset=['home_team', 'away_team'])
-    # Asegurar que sean strings
     df['home_team'] = df['home_team'].astype(str)
     df['away_team'] = df['away_team'].astype(str)
     return df.dropna(subset=['date'])
 
 @st.cache_data
-def load_injuries():
+def load_injuries(mtime):
     if os.path.exists("lesiones_nba.csv"):
         df = pd.read_csv("lesiones_nba.csv")
-        if len(df) > 0: 
-            df['team'] = df['team'].astype(str) # Blindaje
+        if len(df) > 0:
+            df['team'] = df['team'].astype(str)
             return df
     return pd.DataFrame(columns=['team', 'player_name', 'current_status', 'reason'])
 
 @st.cache_data
-def load_net_rating():
+def load_net_rating(mtime):
     if os.path.exists("net_rating_jugadores.csv"):
         return pd.read_csv("net_rating_jugadores.csv")
     return pd.DataFrame(columns=['player_name', 'net_rating'])
 
 @st.cache_data
-def load_def_ratings():
+def load_def_ratings(mtime):
     if os.path.exists("def_ratings.csv"):
         return pd.read_csv("def_ratings.csv")
     return pd.DataFrame(columns=['team_name', 'def_rating'])
 
 @st.cache_data
-def load_props_predictions():
+def load_props_predictions(mtime):
     if os.path.exists("player_props_predictions.csv"):
         df = pd.read_csv("player_props_predictions.csv")
-        df = df.dropna(subset=['jugador', 'equipo']) # Blindaje
-        return df
+        df = df.dropna(subset=['jugador', 'equipo'])
+        df = df.sort_values('pred_puntos', ascending=False).drop_duplicates(subset=['jugador'], keep='first')
+        return df.reset_index(drop=True)
     return pd.DataFrame(columns=['jugador', 'equipo', 'pred_puntos', 'sigma', 'promedio_5', 'estrellas'])
 
 @st.cache_resource
@@ -62,10 +61,10 @@ def load_models():
 
 try:
     df = load_data()
-    lesiones = load_injuries()
-    net_df = load_net_rating()
-    def_df = load_def_ratings()
-    props_df = load_props_predictions()
+    lesiones = load_injuries(os.path.getmtime("lesiones_nba.csv") if os.path.exists("lesiones_nba.csv") else 0)
+    net_df = load_net_rating(os.path.getmtime("net_rating_jugadores.csv") if os.path.exists("net_rating_jugadores.csv") else 0)
+    def_df = load_def_ratings(os.path.getmtime("def_ratings.csv") if os.path.exists("def_ratings.csv") else 0)
+    props_df = load_props_predictions(os.path.getmtime("player_props_predictions.csv") if os.path.exists("player_props_predictions.csv") else 0)
     models, model_fh = load_models()
     sigma_base = models['sigma']
     sigma_fh = model_fh['sigma']
@@ -99,8 +98,12 @@ def jugo_ayer(equipo, fecha_actual, df_completo):
     ]
     return len(partidos_ayer) > 0
 
+def calibrar_prob(p, alpha=0.8):
+    if pd.isna(p): return 0.5
+    return alpha * p + (1 - alpha) * 0.5
+
 st.sidebar.header("Filtros Globales")
-bankroll = st.sidebar.number_input("Tu Bankroll ($)", value=1000, step=100)
+bankroll = st.sidebar.number_input("Tu Bankroll ($)", value=1000, step=100, min_value=0)
 st.sidebar.markdown("---")
 st.sidebar.markdown("### 📊 Métricas del Modelo")
 st.sidebar.markdown(f"**Sigma Partido:** {sigma_base:.2f}")
@@ -135,7 +138,6 @@ with tab1:
         eq_local = row['home_team']
         eq_visita = row['away_team']
         
-        # Blindaje en la búsqueda de lesiones
         inj_local = pd.DataFrame(columns=['player_name', 'current_status'])
         inj_visita = pd.DataFrame(columns=['player_name', 'current_status'])
         
@@ -151,22 +153,25 @@ with tab1:
         fatiga_visita = "🔋 **Fatiga: Jugó Ayer (B2B)**" if fatiga_visita_bool else ""
         
         penalizacion_fatiga = 0.0
-        if fatiga_local_bool: penalizacion_fatiga += 3.0
-        if fatiga_visita_bool: penalizacion_fatiga += 2.5
+        if fatiga_local_bool: penalizacion_fatiga += 2.0
+        if fatiga_visita_bool: penalizacion_fatiga += 2.0
+        penalizacion_fatiga = min(5.0, penalizacion_fatiga)
             
         net_perdido_local = sum([net_dict.get(inj['player_name'], 0.0) * (0.5 if inj['current_status'] == 'Day-To-Day' else 1.0) for _, inj in inj_local.iterrows() if inj['current_status'] in ['Out', 'Day-To-Day']])
         net_perdido_visita = sum([net_dict.get(inj['player_name'], 0.0) * (0.5 if inj['current_status'] == 'Day-To-Day' else 1.0) for _, inj in inj_visita.iterrows() if inj['current_status'] in ['Out', 'Day-To-Day']])
         
         penalty_local = max(0, net_perdido_local * 0.4)
         penalty_visita = max(0, net_perdido_visita * 0.4)
+        penalty_total = min(8.0, penalty_local + penalty_visita)
         
-        ajuste_prob = (penalty_visita - penalty_local) * 0.01 
-        p_home_ajustada = max(0.05, min(0.95, row['p_home'] + ajuste_prob))
+        ajuste_prob = max(-0.08, min(0.08, (penalty_visita - penalty_local) * 0.01))
+        p_home_base = calibrar_prob(row['p_home'], alpha=0.8)
+        p_home_ajustada = max(0.05, min(0.95, p_home_base + ajuste_prob))
         p_away_ajustada = 1 - p_home_ajustada
         
         def_local = def_dict.get(eq_local, 110.0) if not pd.isna(eq_local) else 110.0
         def_visita = def_dict.get(eq_visita, 110.0) if not pd.isna(eq_visita) else 110.0
-        def_total = def_local + def_visita
+        def_total = max(200, min(240, def_local + def_visita))
         
         if def_total > 225:
             defensa_estado, color_def, ajuste_defensa = "🔥 Defensas Débiles", "red", 1.5 
@@ -175,9 +180,9 @@ with tab1:
         else:
             defensa_estado, color_def, ajuste_defensa = "⚖️ Defensas Promedio", "gray", 0.0
         
-        pred_total = row['pred_total_pts'] + ajuste_defensa - (penalty_local + penalty_visita) - penalizacion_fatiga
+        pred_total = row['pred_total_pts'] + ajuste_defensa - penalty_total - penalizacion_fatiga
         
-        sigma_agresivo = sigma_base * 0.85 
+        sigma_agresivo = sigma_base
         
         prob_over = 1 - norm.cdf(linea_apuestas, loc=pred_total, scale=sigma_agresivo)
         prob_under = 1 - prob_over
@@ -189,8 +194,8 @@ with tab1:
         prob_local_cubre = 1 - norm.cdf(linea_spread, loc=margen, scale=sigma_agresivo * 0.8)
         prob_visita_cubre = 1 - prob_local_cubre
         
-        pred_fh = pred_total * model_fh['ratio']
-        prob_over_fh = 1 - norm.cdf(linea_apuestas/2, loc=pred_fh, scale=sigma_fh)
+        pred_fh = pred_total * model_fh.get('ratio', 0.5)
+        prob_over_fh = 1 - norm.cdf(linea_apuestas * model_fh.get('ratio', 0.5), loc=pred_fh, scale=sigma_fh)
         
         prob_max = max(p_home_ajustada, p_away_ajustada)
         dif_puntos = abs(pts_local - pts_visita)
@@ -214,7 +219,8 @@ with tab1:
                 st.markdown(f"<div style='display:flex; align-items:center;'>{get_logo_html(row['home_team'])} <b>{row['home_team']}</b></div>", unsafe_allow_html=True)
                 if fatiga_local_bool: st.markdown(f"<span style='color:red; font-size:12px;'>{fatiga_local}</span>", unsafe_allow_html=True)
                 
-                st.caption(f"Game ID: {row['gameId']}")
+                if pd.notna(row.get('gameId')):
+                    st.caption(f"Game ID: {row['gameId']}")
                 st.markdown("---")
                 st.markdown("**Lesiones**")
                 if len(inj_local) > 0:
@@ -225,7 +231,7 @@ with tab1:
                     for _, inj in inj_visita.iterrows(): st.caption(f"- {inj['player_name']} ({inj['current_status']})")
             with col2:
                 st.markdown("**Ganador (On/Off)**")
-                st.progress(float(p_home_ajustada))
+                st.progress(float(np.clip(p_home_ajustada, 0, 1)))
                 st.write(f"🏠 {eq_local}: **{p_home_ajustada:.1%}**")
                 st.write(f"✈️ {eq_visita}: **{p_away_ajustada:.1%}**")
                 if abs(ajuste_prob) > 0.005: st.caption(f"*(Base: {row['p_home']:.1%})*")
@@ -267,8 +273,8 @@ with tab1:
                 st.markdown("---")
                 st.markdown(f"**⏱️ Primera Mitad**")
                 st.write(f"📊 Pred 1H: **{pred_fh:.1f} pts**")
-                st.write(f"⬆️ Over {linea_apuestas/2:.1f}: **{prob_over_fh:.1%}**")
-                st.write(f"⬇️ Under {linea_apuestas/2:.1f}: **{1-prob_over_fh:.1%}**")
+                st.write(f"⬆️ Over {linea_apuestas * model_fh.get('ratio', 0.5):.1f}: **{prob_over_fh:.1%}**")
+                st.write(f"⬇️ Under {linea_apuestas * model_fh.get('ratio', 0.5):.1f}: **{1-prob_over_fh:.1%}**")
                 
                 st.markdown("---")
                 st.markdown("**Puntos por Equipo**")
@@ -279,9 +285,14 @@ with tab1:
             tendencia_local = get_ultimos_totales(eq_local)
             tendencia_visita = get_ultimos_totales(eq_visita)
             if len(tendencia_local) > 0 or len(tendencia_visita) > 0:
+                max_len = max(len(tendencia_local), len(tendencia_visita))
                 chart_data = pd.DataFrame()
-                if len(tendencia_local) > 0: chart_data[eq_local] = tendencia_local['pred_total_pts'].values
-                if len(tendencia_visita) > 0: chart_data[eq_visita] = tendencia_visita['pred_total_pts'].values
+                if len(tendencia_local) > 0:
+                    vals = list(tendencia_local['pred_total_pts'].values)
+                    chart_data[eq_local] = vals + [np.nan] * (max_len - len(vals))
+                if len(tendencia_visita) > 0:
+                    vals = list(tendencia_visita['pred_total_pts'].values)
+                    chart_data[eq_visita] = vals + [np.nan] * (max_len - len(vals))
                 st.line_chart(chart_data)
 
 with tab2:
@@ -296,7 +307,8 @@ with tab2:
         
         jugadores_equipo = []
         for _, row in df_equipo.iterrows():
-            estrellas_str = "⭐" * int(row['estrellas'])
+            estrellas = int(row['estrellas']) if pd.notna(row['estrellas']) else 0
+            estrellas_str = "⭐" * estrellas
             jugadores_equipo.append(f"{estrellas_str} {row['jugador']} ({row['pred_puntos']:.1f} pts)")
         
         if not jugadores_equipo:
@@ -307,7 +319,7 @@ with tab2:
             temp = jugador_sel_str.replace("⭐", "").strip()
             jugador_sel = temp.split(" (")[0].strip()
             
-            datos_jug = props_df[props_df['jugador'] == jugador_sel]
+            datos_jug = props_df[(props_df['jugador'] == jugador_sel) & (props_df['equipo'] == equipo_sel)]
             
             if len(datos_jug) == 0:
                 st.error(f"Error: No se encontraron datos para {jugador_sel}. Por favor reinicia la app.")
@@ -316,9 +328,9 @@ with tab2:
                 pred = datos_jug['pred_puntos']
                 sigma_jug = datos_jug['sigma']
                 prom5 = datos_jug['promedio_5']
-                estrellas = datos_jug['estrellas']
+                estrellas = int(datos_jug['estrellas']) if pd.notna(datos_jug['estrellas']) else 0
                 
-                estrellas_grande = "⭐" * int(estrellas)
+                estrellas_grande = "⭐" * estrellas
                 st.markdown(f"<h3>{estrellas_grande} {jugador_sel}</h3>", unsafe_allow_html=True)
                 
                 if estrellas == 3:
